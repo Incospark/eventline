@@ -9,7 +9,7 @@
     "test:unit": "jest --runInBand",
     "test:integration": "node --test --test-concurrency=1 tests/*.integration.cjs",
     "test:coverage:unit": "jest --runInBand --coverage",
-    "test:coverage:integration": "node --experimental-test-coverage --test --test-concurrency=1 tests/*.integration.cjs",
+    "test:coverage:integration": "node --experimental-test-coverage --test-coverage-include=src/**/*.js --test --test-concurrency=1 tests/*.integration.cjs",
     "test:coverage": "npm run test:coverage:unit && npm run test:coverage:integration",
     "seed:admin": "node src/seed.js"
   },

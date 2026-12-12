@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **17.9.6 — Production-only coverage reporting**. Steps 17.9.5.4–17.9.5.7 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **17.9.7 — Automated coverage thresholds**. Steps 17.9.5.4–17.9.6 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -74,13 +74,24 @@ The regression also verified duplicate-record, authentication, authorization, bu
 
 ### Historical coverage
 
-These measurements precede the latest additions and come from the handover. The integration coverage scope included test files and omitted some production entry points. Treat them as historical per-file figures, with production-only reporting pending in Step 17.9.6.
+These measurements precede the latest additions and come from the handover. The earlier integration coverage scope included test files and omitted some production entry points. The separate production-only measurement below replaces it for current verification.
 
 | File | Line | Branch | Function |
 | --- | ---: | ---: | ---: |
 | `app.js` | 99.77% | 95.92% | 100% |
 | `models.js` | 100% | 100% | 100% |
 | `rules.js` | 94.84% | 85.71% | 100% |
+
+### Production-only coverage
+
+From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separately. Jest collects only `src/**/*.js`, including unvisited source. The validation unit suite reports **100% line, branch, and function coverage for `rules.js`**. The Node.js integration report includes only loaded files matching `src/**/*.js`, excluding tests, fixtures, and dependencies. `server.js` and `seed.js` are unmeasured in the integration report because the suites import the app directly and use isolated fixtures. Jest lists both entry points at zero. The reports use separate denominators and are not merged.
+
+| Integration report (17.9.6) | Line | Branch | Function |
+| --- | ---: | ---: | ---: |
+| `src/app.js` | 99.77% | 98.82% | 100% |
+| `src/models.js` | 100% | 100% | 100% |
+| `src/rules.js` | 95.03% | 86.11% | 100% |
+| All three loaded source files | 99.28% | 96.62% | 100% |
 
 ## Known limitations and discrepancies
 
@@ -113,4 +124,10 @@ These measurements precede the latest additions and come from the handover. The 
 
 - `npm test` exited successfully with **55 Jest unit tests and 284 integration tests passing**, with zero failures, skips, and cancellations. The integration runner reported 44 suites. Node.js 24.13.1 and isolated MongoDB 8.3.16 were used.
 - This milestone verifies the combined error-handling and validation changes without additional code or tests. Coverage measurement follows in 17.9.6.
-- Checkpoint subject is `docs: record full backend regression (17.9.5.7)`. Next is 17.9.6.
+- Git checkpoint `d9299ec`. Next was 17.9.6.
+
+### Step 17.9.6 — Production-only coverage reporting
+
+- Updated `backend/package.json` to scope native test coverage to production source. Confirmed that only `app.js`, `models.js`, and `rules.js` appear in the integration report. No tests were added for this reporting change.
+- `npm run test:coverage` passed 55 unit and 284 integration tests with zero failures, skips, or cancellations on Node.js 24.13.1. Coverage scopes, entry-point limits, and actual results are documented above. This run measured coverage without a gate.
+- Checkpoint subject is `test: scope reporting to production source (17.9.6)`. Next is 17.9.7.

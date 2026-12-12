@@ -40,7 +40,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 17.9.6 — Production-only coverage reporting
 
-- **Status and dependency** — Pending. Requires a verified regression from 17.9.5.7.
+- **Status and dependency** — Complete. The production-only report and its unmeasured entry points are documented in `PROJECT_STATUS.md`.
 - **Objective** — Report coverage of production source independently of test code.
 - **Implementation** — Limit the production denominator to the intended backend source files. Report application, validation, models, and entry points with distinct scopes. Document intentional exclusions, aggregation, and unmeasured files.
 - **Acceptance** — Reports exclude test and setup code from production coverage, expose each denominator, and identify unmeasured entry points. Historical measurements remain labeled as historical.
