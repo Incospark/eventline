@@ -13,8 +13,10 @@ const { createHash } = require('node:crypto');
 const { User, Event, Booking } = require('./models');
 
 const { HttpError, fail, integer, queryInteger, string, date } = require('./rules');
+const { apiHeaders, limitLogin, limitLoginIdentity, limitRegistration } = require('./security');
 
 const isDuplicateKey = (err) => err instanceof mongoose.mongo.MongoServerError && err.code === 11000;
+const unusedPasswordHash = bcrypt.hashSync('Eventline login comparison for a missing user', 12);
 
 // ============================================================
 // 2. EXPRESS APPLICATION CONFIGURATION
@@ -24,11 +26,14 @@ const app = express();
 
 app.disable('x-powered-by');
 
-app.use(
-  cors({
-    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
-  })
-);
+const clientOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+app.use(apiHeaders);
+app.use(cors({
+  origin: (origin, callback) => callback(null, origin === clientOrigin),
+  methods: ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key'],
+  exposedHeaders: ['Retry-After'],
+}));
 
 // ============================================================
 // HTTP CONTENT-TYPE VALIDATION
@@ -247,6 +252,7 @@ app.get('/api/health', (req, res) => {
 
 app.post(
   '/api/auth/register',
+  limitRegistration,
 
   wrap(async (req, res) => {
     const body = req.body;
@@ -269,17 +275,21 @@ app.post(
 
 app.post(
   '/api/auth/login',
+  limitLogin,
+  limitLoginIdentity,
 
   wrap(async (req, res) => {
+    const submittedPassword = req.body.password;
     const user = await User.findOne({
       email: email(req.body.email),
     }).select('+password');
 
-    if (
-      !user ||
-      typeof req.body.password !== 'string' ||
-      !(await bcrypt.compare(req.body.password, user.password))
-    ) {
+    if (typeof submittedPassword !== 'string') {
+      fail(401, 'Invalid credentials');
+    }
+
+    const matches = await bcrypt.compare(submittedPassword, user?.password ?? unusedPasswordHash);
+    if (!user || !matches) {
       fail(401, 'Invalid credentials');
     }
 
@@ -902,7 +912,7 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
   if (res.headersSent) {
-    return next(err);
+    return next(new Error('Request failed after the response started'));
   }
 
   if (err instanceof HttpError) {

@@ -82,7 +82,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 20 — Backend security hardening
 
-- **Status and dependency** — Pending. Requires the booking behavior from Step 19 and a verified backend regression.
+- **Status and dependency** — Complete. Verified security controls, both production audits, the frontend build, and a passing 361-case backend regression. The remaining development audit findings are documented.
 - **Objective** — Review and harden the API's security controls against relevant OWASP guidance.
 - **Implementation** — Review auth and JWT lifecycle, password handling, authorization, validation, CORS, security headers, rate limits, brute-force protection, dependencies, secrets, NoSQL injection defenses, error sanitization, and logging. Evaluate compatibility before changing dependencies. Forceful audit fixes require approval.
 - **Acceptance** — Record reviewed risks, implemented controls, regression evidence, and any remaining risks. Security-sensitive responses and logs protect credentials and internal data.

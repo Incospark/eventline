@@ -1,1 +1,41 @@
-require('dotenv').config();const m=require('mongoose'),bcrypt=require('bcryptjs');const {User}=require('./models');(async()=>{if(!process.env.ADMIN_EMAIL||!process.env.ADMIN_PASSWORD||process.env.ADMIN_PASSWORD.length<12)throw Error('Configure admin credentials');await m.connect(process.env.MONGODB_URI);await User.init();const email=process.env.ADMIN_EMAIL.toLowerCase();if(await User.exists({email}))throw Error('Account already exists');await User.create({name:'Administrator',email,password:await bcrypt.hash(process.env.ADMIN_PASSWORD,12),role:'admin'});console.log('Admin created')})().catch(e=>{console.error(e.message);process.exitCode=1}).finally(()=>m.disconnect());
+require('dotenv').config();
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const { User } = require('./models');
+
+async function seedAdmin() {
+  const { ADMIN_EMAIL, ADMIN_PASSWORD, MONGODB_URI } = process.env;
+  if (
+    !ADMIN_EMAIL || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 12 ||
+    Buffer.byteLength(ADMIN_PASSWORD) > 72 || !MONGODB_URI
+  ) {
+    console.error('Configure MongoDB and admin credentials. Use a password of at least 12 characters and at most 72 bytes.');
+    process.exitCode = 1;
+    return;
+  }
+
+  try {
+    await mongoose.connect(MONGODB_URI);
+    await User.init();
+    const email = ADMIN_EMAIL.trim().toLowerCase();
+    if (await User.exists({ email })) {
+      console.error('Account already exists');
+      process.exitCode = 1;
+      return;
+    }
+
+    const password = await bcrypt.hash(ADMIN_PASSWORD, 12);
+    await User.create({ name: 'Administrator', email, password, role: 'admin' });
+    console.log('Admin created');
+  } catch {
+    console.error('Admin creation failed. Check the database and admin configuration.');
+    process.exitCode = 1;
+  } finally {
+    await mongoose.disconnect();
+  }
+}
+
+seedAdmin().catch(() => {
+  console.error('Admin setup cleanup failed');
+  process.exitCode = 1;
+});
