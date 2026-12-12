@@ -37,17 +37,20 @@ export default function BookingsPage() {
 
           return (
             <article key={booking._id} className="ticket-card">
-              <img src={eventImage(event?.category)} alt="" width="1100" height="619" loading="lazy" />
+              <img src={eventImage(event?.category, event?.name)} alt="" width="1100" height="619" loading="lazy" />
               <div className="ticket-content">
                 <span className={'booking-badge ' + booking.status}>{booking.status}</span>
                 <h2>{event?.name ?? 'Event unavailable'}</h2>
                 {event && <p><time dateTime={event.date}>{eventDate(event.date)}</time> · {event.venue}</p>}
                 <p className="muted">Booked {eventDate(booking.createdAt)}</p>
+                <p className="muted">Booking reference <code>{booking._id}</code></p>
               </div>
               <div className="ticket-actions">
                 <span>{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</span>
                 <strong>{money(booking.totalPrice)}</strong>
-                {cancellable && <button className="button button-outline" type="button" aria-label={'Cancel booking for ' + event.name} disabled={pending} onClick={() => cancel(booking._id)}>Cancel</button>}
+                {cancellable && <button className="button button-outline" type="button" aria-label={'Cancel booking for ' + event.name} disabled={pending} onClick={() => {
+                  if (window.confirm(`Cancel your booking for ${event.name}?`)) cancel(booking._id);
+                }}>Cancel</button>}
               </div>
             </article>
           );

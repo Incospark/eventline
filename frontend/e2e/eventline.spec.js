@@ -68,6 +68,7 @@ test('registers, books two tickets, and cancels the reservation', async ({ page,
   await page.getByRole('link', { name: 'My bookings' }).click();
   const booking = page.getByRole('article').filter({ hasText: events.concert.name });
   await expect(booking.getByText('2 tickets', { exact: true })).toBeVisible();
+  page.once('dialog', (dialog) => dialog.accept());
   await booking.getByRole('button', { name: `Cancel booking for ${events.concert.name}` }).click();
   await expect(booking.getByText('cancelled', { exact: true })).toBeVisible();
   expect(await inventory(request, eventPath)).toBe(available);
@@ -92,6 +93,7 @@ test('rejects incorrect credentials, signs in, and reserves a free event', async
   await page.getByRole('link', { name: 'My bookings' }).click();
   const booking = page.getByRole('article').filter({ hasText: events.free.name });
   await expect(booking).toContainText('₹0.00');
+  page.once('dialog', (dialog) => dialog.accept());
   await booking.getByRole('button', { name: `Cancel booking for ${events.free.name}` }).click();
   await expect(booking.getByText('cancelled', { exact: true })).toBeVisible();
   expect(await inventory(request, eventPath)).toBe(available);
@@ -122,6 +124,7 @@ test('retries a committed booking after a lost response without reserving twice'
 
   await page.getByRole('link', { name: 'My bookings' }).click();
   await expect(page.getByRole('article')).toHaveCount(1);
+  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: `Cancel booking for ${events.sports.name}` }).click();
   await expect(page.getByText('cancelled', { exact: true })).toBeVisible();
 });
@@ -208,6 +211,7 @@ test('protects a sold-out event against customer writes and admin inventory conf
     await adminPage.close();
   }
   await page.getByRole('link', { name: 'My bookings' }).click();
+  page.once('dialog', (dialog) => dialog.accept());
   await button(page, `Cancel booking for ${events.conference.name}`).click();
   await expect(page.getByText('cancelled', { exact: true })).toBeVisible();
   expect(await inventory(request, eventPath)).toBe(event.totalSeats);

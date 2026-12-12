@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import SiteNav from './components/SiteNav';
 import RequireSession from './components/RequireSession';
 import { AppProvider, useApp } from './context/AppContext';
@@ -52,6 +52,10 @@ function Shell() {
           </Routes>
         </div>
       </main>
+      <footer className="site-footer">
+        <Link to="/" className="brand"><span className="brand-mark" aria-hidden="true" />Eventline</Link>
+        <Link to="/">Explore events</Link>
+      </footer>
     </>
   );
 }

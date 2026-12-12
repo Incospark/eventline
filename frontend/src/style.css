@@ -259,3 +259,22 @@ input::placeholder { color: #596861; }
   .search-row, .advanced-row { gap: .7rem; }
   .admin-actions input { width: 4.5rem; }
 }
+
+.site-header { position: sticky; top: 0; z-index: 4; background: rgb(255 255 255 / 97%); }
+html { scroll-padding-top: 8rem; }
+.account-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; font-weight: 800; }
+.site-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--ink); color: white; padding: 2rem clamp(1rem, 5vw, 5rem); }
+.site-footer a:not(.brand) { text-decoration: underline; text-underline-offset: .25em; }
+.site-footer :focus-visible { outline-color: var(--accent); }
+.search-panel { box-shadow: var(--panel-shadow); }
+.event-card { display: flex; flex-direction: column; }
+.event-card-body { flex: 1; grid-template-rows: auto auto 1fr auto; }
+.event-card:focus-within { border-color: #1c6c52; box-shadow: var(--panel-shadow); }
+.image-label.sold-out { left: auto; right: 1rem; color: white; background: #732820; }
+.password-field { display: grid; gap: .4rem; }
+.password-control { display: flex; gap: .5rem; }
+.password-control .button { font-size: .78rem; padding-inline: .65rem; }
+.ticket-content code { overflow-wrap: anywhere; }
+@media (max-width: 44rem) {
+  .account-name { display: none; }
+}

@@ -4,7 +4,7 @@ Eventline uses Manrope for interface typography, an ink-green and off-white pale
 
 ## Image assets
 
-Original artwork was generated with the built-in ImageGen tool and encoded as WebP for the frontend. Each image is local to the application. The final prompts follow.
+Original artwork was generated with the built-in ImageGen tool and encoded as WebP for local delivery. The original category prompts and the later photo-walk and workshop art direction follow.
 
 ### live-hero
 
@@ -29,3 +29,15 @@ Original artwork was generated with the built-in ImageGen tool and encoded as We
 [`public/images/theatre.webp`](public/images/theatre.webp)
 
 > Use case: photorealistic-natural. Asset type: editorial photo for an Eventline theatre card. Original widescreen photograph of an intimate contemporary performance space, seen from several rows behind the audience, warm burnt-sienna stage wash, subtle jewel-red velvet curtain and a small silhouetted performer, tasteful cinematic depth with authentic textures, 16:9 crop, no text, no logos, no watermark.
+
+### Photo walk
+
+Original editorial photography for a city photography walk, with weathered streets, warm light, and participants carrying cameras. The listing uses photography-specific artwork for the Old City Photo Walk and other matching events. [WebP asset](public/images/photowalk.webp)
+
+### Creative workshop
+
+Original editorial photography for a hands-on zine workshop, with paper, handmade layouts, and people working at a table. This artwork also appears on registration, while sign-in uses the theatre composition. [WebP asset](public/images/workshop.webp)
+
+## Final demo screens
+
+[Desktop discovery](../docs/screenshots/discovery-desktop.webp) · [Mobile discovery](../docs/screenshots/discovery-mobile.webp) · [Booking history](../docs/screenshots/booking-history.webp) · [Administration](../docs/screenshots/administration.webp)

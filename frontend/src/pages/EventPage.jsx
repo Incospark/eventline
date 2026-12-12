@@ -51,7 +51,7 @@ export default function EventPage() {
     <div className="detail-page">
       <Link className="back-link" to="/">← Explore events</Link>
       <div className="detail-media">
-        <img src={eventImage(event.category)} alt="" width="1200" height="675" fetchPriority="high" />
+        <img src={eventImage(event.category, event.name)} alt="" width="1200" height="675" fetchPriority="high" />
         <span className="image-label">{event.category}</span>
       </div>
       <div className="detail-layout">
@@ -65,7 +65,7 @@ export default function EventPage() {
         </section>
         <aside className="booking-panel" aria-labelledby="booking-heading">
           <h2 id="booking-heading">Your tickets</h2>
-          <p><strong>{money(event.price)}</strong> per ticket</p>
+          <p><strong>{event.price === 0 ? 'FREE' : money(event.price)}</strong> per ticket</p>
           {session ? (
             <form onSubmit={book} aria-busy={booking}>
               <label>Tickets

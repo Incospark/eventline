@@ -5,17 +5,21 @@ if (!Number.isInteger(port) || port <= 0 || port > 65535) throw new Error('Inval
 
 const baseURL = `http://127.0.0.1:${port}`;
 const executablePath = process.env.EVENTLINE_BROWSER_EXECUTABLE;
+const browserName = process.env.EVENTLINE_BROWSER_ENGINE || 'chromium';
+if (!['chromium', 'firefox', 'webkit'].includes(browserName)) throw new Error('Invalid browser engine');
 
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.spec.js',
+  outputDir: `test-results/${browserName}-${port}`,
   workers: 1,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
   use: {
     ...devices['Desktop Chrome'],
+    browserName,
     baseURL,
-    launchOptions: executablePath ? { executablePath } : {},
+    launchOptions: browserName === 'chromium' && executablePath ? { executablePath } : {},
     trace: 'retain-on-failure',
   },
   webServer: {
