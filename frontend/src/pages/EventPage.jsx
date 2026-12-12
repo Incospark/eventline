@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PageLoading from '../components/PageLoading';
 import RetryMessage from '../components/RetryMessage';
@@ -19,6 +19,10 @@ export default function EventPage() {
   const user = session?.user.id;
   const previous = lastAttempt.current;
   const canRetry = previous?.user === user && previous?.event === id && previous?.quantity === quantity;
+
+  useEffect(() => {
+    if (event) document.title = event.name + ' | Eventline';
+  }, [event]);
 
   async function book(submitEvent) {
     submitEvent.preventDefault();

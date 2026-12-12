@@ -47,7 +47,7 @@ export default function BookingsPage() {
               <div className="ticket-actions">
                 <span>{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</span>
                 <strong>{money(booking.totalPrice)}</strong>
-                {cancellable && <button className="button button-outline" type="button" disabled={pending} onClick={() => cancel(booking._id)}>Cancel</button>}
+                {cancellable && <button className="button button-outline" type="button" aria-label={'Cancel booking for ' + event.name} disabled={pending} onClick={() => cancel(booking._id)}>Cancel</button>}
               </div>
             </article>
           );

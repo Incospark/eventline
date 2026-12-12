@@ -128,11 +128,11 @@ export default function AdminPage() {
                 <p>{event.venue} · {event.availableSeats}/{event.totalSeats} seats</p>
               </div>
               <div className="admin-actions">
-                <button className="button button-outline" type="button" disabled={pending} onClick={() => setEdit(event)}>Edit</button>
-                <button className="button button-outline button-danger" type="button" disabled={pending} onClick={() => handleDelete(event._id)}>Delete</button>
+                <button className="button button-outline" type="button" aria-label={'Edit ' + event.name} disabled={pending} onClick={() => setEdit(event)}>Edit</button>
+                <button className="button button-outline button-danger" type="button" aria-label={'Delete ' + event.name} disabled={pending} onClick={() => handleDelete(event._id)}>Delete</button>
                 <form onSubmit={(submitEvent) => handleAddSeats(submitEvent, event._id)}>
                   <input name="seats" aria-label={'Seats to add for ' + event.name} type="number" min="1" required />
-                  <button className="button button-dark" disabled={pending}>Add seats</button>
+                  <button className="button button-dark" aria-label={'Add seats for ' + event.name} disabled={pending}>Add seats</button>
                 </form>
               </div>
             </article>

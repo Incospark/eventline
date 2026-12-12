@@ -148,7 +148,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 28 — Responsive design and accessibility
 
-- **Status and dependency** — Pending. Requires the UI and interaction work through Step 27.
+- **Status and dependency** — Complete for the tested Chromium scope. Verified responsive widths, keyboard focus, accessibility-tree semantics, and axe-core checks. Native screen-reader and cross-browser checks remain open.
 - **Objective** — Support mobile, tablet, laptop, and desktop use and target WCAG 2.2 AA where applicable.
 - **Implementation** — Review responsive layout, contrast, semantics, labels, keyboard navigation, focus, screen-reader behavior, touch targets, and reduced motion. Prioritize the complete customer and administrator journeys.
 - **Acceptance** — Core flows remain usable across representative viewport sizes and input modes. Record verified accessibility checks and any known gaps with their impact.

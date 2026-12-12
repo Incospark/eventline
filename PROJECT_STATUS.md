@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **28 — Responsive design and accessibility**. Steps 17.9.5.4–17.9.8 and Steps 18–27 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **29 — End-to-end testing**. Steps 17.9.5.4–17.9.8 and Steps 18–28 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -101,7 +101,7 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - The current README lists some existing integration suites as future work. Its reference to Atlas integration testing does not describe the automated test setup, which uses the local replica set.
 - The README advises Node.js 22. The inspected workstation has Node.js 24.13.1 and npm 11.1.0. An official supported runtime and CI matrix remain to be verified during deployment preparation.
-- The frontend persists the short-lived Bearer session in same-tab session storage. The token is accessible to scripts running on the frontend origin. The admin screen pages through upcoming events using the public API. The permanent browser suite and detailed accessibility verification remain pending.
+- The frontend persists the short-lived Bearer session in same-tab session storage. The token is accessible to scripts running on the frontend origin. The admin screen pages through upcoming events using the public API. Accessibility verification used Chromium's accessibility tree, keyboard walkthroughs, and axe-core. Native screen-reader and additional browser checks remain outstanding.
 - Login and registration quotas are local to each API process. A multi-instance deployment needs shared throttling and an explicit trusted-proxy policy. Sign-out clears the frontend token and the server continues to enforce its eight-hour expiration and current database permissions. Server-side token revocation, MFA, and centralized authentication telemetry remain outside the current implementation. The established duplicate-registration `409` remains observable.
 - The latest production audits reported zero findings. The backend development audit reported 18 moderate dependency entries associated with the Jest and minimatch tree. The published Jest version was already installed and the audit proposed a downgrade with a breaking-change flag. This development-only finding remains open. [minimatch advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
 - The original assessment specification and historical runner output were unavailable in the repository inspection. Test counts were checked against source. Pass counts and coverage percentages above remain historical. The Atlas database name is supplied context, with no live database verification in this handover.
@@ -215,4 +215,10 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - Added short navigation and notice transitions, hover feedback for pointer devices, and discovery skeletons. Success and error notices have distinct visual and live-region treatment. The route, notice, and skeleton motion is limited to the browser's `no-preference` setting.
 - Chromium verified a delayed discovery response with three visible loading placeholders, working keyboard navigation, and the intended animation names. The same flow with reduced motion reported `none` for route and skeleton animation. Chromium DevTools performance metrics were available during the interaction. These checks do not establish device-wide frame timing.
-- Frontend `npm test` passed all three cases, `npm run build` passed, and the isolated browser workflow smoke passed. The motion checks were browser smoke checks and add no permanent test files at this checkpoint. Checkpoint subject is `feat: add purposeful reduced-motion-aware feedback (27)`. Next is Step 28.
+- Frontend `npm test` passed all three cases, `npm run build` passed, and the isolated browser workflow smoke passed. The motion checks were browser smoke checks and add no permanent test files at this checkpoint. Git checkpoint `0c29591`. Next was Step 28.
+
+### Step 28 — Responsive design and accessibility
+
+- Added route titles, programmatic focus on client navigation, persistent live regions, distinct action names, larger navigation and filter targets, and stronger control and focus indicators. [W3C target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) · [W3C non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) · [W3C visible focus](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)
+- Chromium discovery reflow had no horizontal overflow at 320, 390, 820, 1,024, and 1,440 CSS pixels. Keyboard checks verified the skip link and route focus. Chromium's accessibility tree exposed distinct event links and page headings. Axe-core reported zero violations for the enabled WCAG A/AA rules across six scanned states covering discovery, authentication, booking, history, and administration. Native screen-reader and cross-browser checks remain outstanding. These results do not certify WCAG conformance.
+- Frontend `npm test` passed three cases, `npm run build` passed, and the core browser workflow smoke passed on isolated fixtures. Checkpoint subject is `fix: improve responsive layout and keyboard access (28)`. Next is Step 29.

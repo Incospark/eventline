@@ -15,7 +15,7 @@ export default function EventCard({ event }) {
         <p>{event.venue}</p>
         <div className="event-card-footer">
           <div><span className="muted">{event.availableSeats ? 'Per ticket' : 'Sold out'}</span><strong>{money(event.price)}</strong></div>
-          <Link className="button button-outline" to={`/events/${event._id}`}>View event<span aria-hidden="true">↗</span></Link>
+          <Link className="button button-outline" to={`/events/${event._id}`} aria-label={`View event: ${event.name}`}>View event<span aria-hidden="true">↗</span></Link>
         </div>
       </div>
     </article>

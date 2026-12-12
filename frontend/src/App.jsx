@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import SiteNav from './components/SiteNav';
 import RequireSession from './components/RequireSession';
@@ -9,15 +9,33 @@ import BookingsPage from './pages/BookingsPage';
 import EventPage from './pages/EventPage';
 import EventsPage from './pages/EventsPage';
 
+const titles = { '/': 'Explore events', '/login': 'Sign in', '/register': 'Create account', '/bookings': 'My bookings', '/admin': 'Admin dashboard' };
+
 function Shell() {
   const { notice } = useApp();
   const { pathname } = useLocation();
+  const main = useRef(null);
+  const previousPath = useRef(pathname);
+
+  useLayoutEffect(() => {
+    document.title = (titles[pathname] ?? (pathname.startsWith('/events/') ? 'Event details' : 'Page not found')) + ' | Eventline';
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname;
+      main.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [pathname]);
 
   return (
     <>
       <SiteNav />
-      <main id="main-content" className="site-main" tabIndex={-1}>
-        {notice && <p role={notice.tone === 'error' ? 'alert' : 'status'} className={'app-notice ' + notice.tone}>{notice.message}</p>}
+      <main id="main-content" className="site-main" tabIndex={-1} ref={main}>
+        <div role="status" aria-atomic="true">
+          {notice?.tone === 'success' && <p className="app-notice">{notice.message}</p>}
+        </div>
+        <div role="alert">
+          {notice?.tone === 'error' && <p className="app-notice error">{notice.message}</p>}
+        </div>
         <div className="route-content" key={pathname}>
           <Routes>
             <Route path="/" element={<EventsPage />} />
@@ -30,7 +48,7 @@ function Shell() {
             <Route element={<RequireSession admin />}>
               <Route path="/admin" element={<AdminPage />} />
             </Route>
-            <Route path="*" element={<p className="state-panel">Page not found.</p>} />
+            <Route path="*" element={<h1 className="state-panel">Page not found.</h1>} />
           </Routes>
         </div>
       </main>

@@ -7,6 +7,6 @@ export default function RequireSession({ admin = false }) {
   const location = useLocation();
 
   if (!session) return <Navigate to="/login" state={{ returnTo: location.pathname }} replace />;
-  if (admin && session.user.role !== 'admin') return <p className="state-panel">Admin access required.</p>;
+  if (admin && session.user.role !== 'admin') return <h1 className="state-panel">Admin access required.</h1>;
   return <Outlet />;
 }
