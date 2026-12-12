@@ -7,12 +7,14 @@ const { admin, events } = fixtures;
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 
 async function register(page) {
+  const email = `${randomUUID()}@eventline.browser.example.test`;
   await page.goto('/register');
   await page.getByLabel('Name').fill('Browser Customer');
-  await page.getByLabel('Email').fill(`${randomUUID()}@eventline.browser.example.test`);
+  await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill('Synthetic customer fixture');
   await button(page, 'Continue').click();
   await expect(page.getByRole('heading', { name: 'Explore events' })).toBeVisible();
+  return email;
 }
 
 async function openEvent(page, event) {
@@ -54,7 +56,11 @@ test('registers, books two tickets, and cancels the reservation', async ({ page,
   await register(page);
   const eventPath = await openEvent(page, events.concert);
   const available = await inventory(request, eventPath);
+  await page.getByRole('spinbutton', { name: 'Tickets' }).fill('-1');
+  await expect(page.locator('.booking-total')).toHaveText('Total—');
+  await expect(button(page, 'Confirm booking')).toBeDisabled();
   await page.getByRole('spinbutton', { name: 'Tickets' }).fill('2');
+  await expect(page.locator('.booking-total')).toContainText('998.00');
   await button(page, 'Confirm booking').click();
   await expect(page.getByText('Booking confirmed', { exact: true })).toBeVisible();
   expect(await inventory(request, eventPath)).toBe(available - 2);
@@ -63,6 +69,30 @@ test('registers, books two tickets, and cancels the reservation', async ({ page,
   const booking = page.getByRole('article').filter({ hasText: events.concert.name });
   await expect(booking.getByText('2 tickets', { exact: true })).toBeVisible();
   await booking.getByRole('button', { name: `Cancel booking for ${events.concert.name}` }).click();
+  await expect(booking.getByText('cancelled', { exact: true })).toBeVisible();
+  expect(await inventory(request, eventPath)).toBe(available);
+});
+
+test('rejects incorrect credentials, signs in, and reserves a free event', async ({ page, request }) => {
+  const email = await register(page);
+  await button(page, 'Sign out').click();
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill('Incorrect synthetic value');
+  await button(page, 'Continue').click();
+  await expect(page.getByText('Invalid credentials', { exact: true })).toBeVisible();
+  await page.getByLabel('Password').fill('Synthetic customer fixture');
+  await button(page, 'Continue').click();
+  await expect(page.getByRole('link', { name: 'My bookings' })).toBeVisible();
+  const eventPath = await openEvent(page, events.free);
+  const available = await inventory(request, eventPath);
+  await button(page, 'Confirm booking').click();
+  await expect(page.getByText('Booking confirmed', { exact: true })).toBeVisible();
+  expect(await inventory(request, eventPath)).toBe(available - 1);
+  await page.getByRole('link', { name: 'My bookings' }).click();
+  const booking = page.getByRole('article').filter({ hasText: events.free.name });
+  await expect(booking).toContainText('₹0.00');
+  await booking.getByRole('button', { name: `Cancel booking for ${events.free.name}` }).click();
   await expect(booking.getByText('cancelled', { exact: true })).toBeVisible();
   expect(await inventory(request, eventPath)).toBe(available);
 });
@@ -142,6 +172,45 @@ test('signs in as administrator and creates, edits, expands, and deletes an even
   await button(page, `Delete ${updatedName}`).click();
   await expect(page.getByText('Event deleted', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: updatedName })).toHaveCount(0);
+});
+
+test('protects a sold-out event against customer writes and admin inventory conflicts', async ({ page, request, browser }) => {
+  await register(page);
+  const eventPath = await openEvent(page, events.conference);
+  const customerToken = await page.evaluate(() => JSON.parse(sessionStorage.getItem('eventline.session')).token);
+  const customer = { Authorization: `Bearer ${customerToken}` };
+  const listing = await request.get(`/api${eventPath}`);
+  const event = await listing.json();
+  expect((await request.delete(`/api${eventPath}`, { headers: customer })).status()).toBe(403);
+  await page.getByRole('spinbutton', { name: 'Tickets' }).fill(String(event.availableSeats));
+  await button(page, 'Confirm booking').click();
+  await expect(page.getByText('Booking confirmed', { exact: true })).toBeVisible();
+  await expect(page.getByText('Sold out', { exact: true })).toBeVisible();
+  await expect(button(page, 'Confirm booking')).toBeDisabled();
+  expect(await inventory(request, eventPath)).toBe(0);
+
+  const adminPage = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  try {
+    await adminPage.goto('/admin');
+    await adminPage.getByLabel('Email').fill(admin.email);
+    await adminPage.getByLabel('Password').fill(admin.password);
+    await button(adminPage, 'Continue').click();
+    await expect(adminPage.getByRole('link', { name: 'Admin', exact: true })).toBeVisible();
+    await button(adminPage, `Edit ${events.conference.name}`).click();
+    await adminPage.getByLabel('Total seats').fill(String(event.totalSeats - 1));
+    await button(adminPage, 'Save changes').click();
+    await expect(adminPage.getByText('Update conflicts with existing bookings')).toBeVisible();
+    adminPage.once('dialog', (dialog) => dialog.accept());
+    await button(adminPage, `Delete ${events.conference.name}`).click();
+    await expect(adminPage.getByText('Confirmed bookings exist')).toBeVisible();
+    expect(await inventory(request, eventPath)).toBe(0);
+  } finally {
+    await adminPage.close();
+  }
+  await page.getByRole('link', { name: 'My bookings' }).click();
+  await button(page, `Cancel booking for ${events.conference.name}`).click();
+  await expect(page.getByText('cancelled', { exact: true })).toBeVisible();
+  expect(await inventory(request, eventPath)).toBe(event.totalSeats);
 });
 
 test('recovers an interrupted event search and has no detected accessibility violations', async ({ page }) => {

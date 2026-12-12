@@ -43,7 +43,8 @@ export default function EventPage() {
   if (error) return <RetryMessage error={error} retry={refresh} />;
 
   const started = new Date(event.date) <= new Date();
-  const available = Number.isInteger(quantity) && quantity > 0 && quantity <= event.availableSeats && !started;
+  const validQuantity = Number.isInteger(quantity) && quantity > 0;
+  const available = validQuantity && quantity <= event.availableSeats && !started;
   const description = started ? 'This event has started' : event.availableSeats ? event.availableSeats + ' seats available' : 'Sold out';
 
   return (
@@ -72,7 +73,7 @@ export default function EventPage() {
                   value={quantity} disabled={booking || ((started || !event.availableSeats) && !canRetry)} required
                   onChange={(inputEvent) => setQuantity(Number(inputEvent.target.value))} />
               </label>
-              <div className="booking-total"><span>Total</span><strong>{money(quantity * event.price)}</strong></div>
+              <div className="booking-total"><span>Total</span><strong>{validQuantity ? money(quantity * event.price) : '—'}</strong></div>
               <button className="button button-dark" disabled={booking || (!available && !canRetry)}>
                 {booking ? 'Confirming…' : 'Confirm booking'}
               </button>
