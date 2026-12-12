@@ -35,12 +35,22 @@ async function start() {
     availableSeats: 8, totalSeats: 8,
   })));
 
+  const root = path.resolve(__dirname, '..');
+  if (process.env.EVENTLINE_E2E_PRODUCTION === '1') {
+    const { deliverFrontend } = require('../../backend/src/delivery');
+    api = http.createServer(deliverFrontend(path.join(root, 'dist')));
+    await new Promise((resolve, reject) => {
+      api.once('error', reject);
+      api.listen(port, '127.0.0.1', resolve);
+    });
+    return;
+  }
+
   api = http.createServer(require('../../backend/src/app'));
   await new Promise((resolve, reject) => {
     api.once('error', reject);
     api.listen(0, '127.0.0.1', resolve);
   });
-  const root = path.resolve(__dirname, '..');
   const { createServer } = await import('vite');
   web = await createServer({
     root,

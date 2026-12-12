@@ -27,6 +27,7 @@ const unusedPasswordHash = bcrypt.hashSync('Eventline login comparison for a mis
 const app = express();
 
 app.disable('x-powered-by');
+if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
 
 const clientOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 app.use(apiHeaders);

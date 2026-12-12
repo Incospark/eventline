@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **30 — Deployment and CI/CD**. Steps 17.9.5.4–17.9.8 and Steps 18–29 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **31 — Professional documentation and architecture**. Steps 17.9.5.4–17.9.8 and Steps 18–30 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -43,7 +43,7 @@ The next engineering step is **30 — Deployment and CI/CD**. Steps 17.9.5.4–1
 
 ## Test baseline and evidence
 
-The current full **368-case** backend regression passed at Step 23. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
+The latest full backend run passed **371 cases** at Step 30. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
 
 | Test file under `backend/tests/` | Cases |
 | --- | ---: |
@@ -56,6 +56,7 @@ The current full **368-case** backend regression passed at Step 23. The handover
 | `idempotency.integration.cjs` | 10 |
 | `security.integration.cjs` | 5 |
 | `openapi.integration.cjs` | 4 |
+| `delivery.integration.cjs` | 3 |
 | `authorization.integration.cjs` | 47 |
 | `validation.integration.cjs` | 61 |
 | `health.integration.cjs` | 12 |
@@ -88,7 +89,7 @@ These measurements precede the latest additions and come from the handover. The 
 
 ### Production-only coverage
 
-From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separately. Jest collects only `src/**/*.js`, including unvisited source. The validation unit suite reports **100% line, branch, and function coverage for `rules.js`**. The Node.js integration report includes only loaded files matching `src/**/*.js`, excluding tests, fixtures, and dependencies. `server.js` and `seed.js` are unmeasured in the integration report because the suites import the app directly and use isolated fixtures. Jest lists both entry points at zero. The reports use separate denominators and are not merged.
+From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separately. Jest collects only `src/**/*.js`, including unvisited source. The validation unit suite reports **100% line, branch, and function coverage for `rules.js`**. The Node.js integration report includes only loaded files matching `src/**/*.js`, excluding tests, fixtures, and dependencies. At 17.9.6 the three listed files were the only measured integration sources. Later security and delivery tests reached additional source modules and the two entry points. The reports use separate denominators and are not merged.
 
 | Integration report (17.9.6) | Line | Branch | Function |
 | --- | ---: | ---: | ---: |
@@ -97,12 +98,23 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 | `src/rules.js` | 95.03% | 86.11% | 100% |
 | All three loaded source files | 99.28% | 96.62% | 100% |
 
+| Integration report (Step 30) | Line | Branch | Function |
+| --- | ---: | ---: | ---: |
+| `src/app.js` | 99.59% | 98.58% | 100% |
+| `src/delivery.js` | 92.68% | 100% | 75% |
+| `src/models.js` | 100% | 100% | 100% |
+| `src/rules.js` | 95.06% | 90.24% | 100% |
+| `src/security.js` | 100% | 100% | 100% |
+| `src/seed.js` | 58.54% | 50% | 50% |
+| `src/server.js` | 44.07% | 28.57% | 20% |
+| All seven loaded source files | 96.11% | 94.95% | 90.16% |
+
 ## Known limitations and discrepancies
 
 - The current README lists some existing integration suites as future work. Its reference to Atlas integration testing does not describe the automated test setup, which uses the local replica set.
 - The README advises Node.js 22. The inspected workstation has Node.js 24.13.1 and npm 11.1.0. An official supported runtime and CI matrix remain to be verified during deployment preparation.
 - The frontend persists the short-lived Bearer session in same-tab session storage. The token is accessible to scripts running on the frontend origin. The admin screen pages through upcoming events using the public API. Accessibility verification used Chromium's accessibility tree, keyboard walkthroughs, and axe-core. Native screen-reader and additional browser checks remain outstanding.
-- Login and registration quotas are local to each API process. A multi-instance deployment needs shared throttling and an explicit trusted-proxy policy. Sign-out clears the frontend token and the server continues to enforce its eight-hour expiration and current database permissions. Server-side token revocation, MFA, and centralized authentication telemetry remain outside the current implementation. The established duplicate-registration `409` remains observable.
+- Login and registration quotas are local to each API process. The deployment can configure an explicit trusted-proxy list, and multi-instance deployment needs shared throttling. Sign-out clears the frontend token and the server continues to enforce its eight-hour expiration and current database permissions. Server-side token revocation, MFA, and centralized authentication telemetry remain outside the current implementation. The established duplicate-registration `409` remains observable.
 - The latest production audits reported zero findings. The backend development audit reported 18 moderate dependency entries associated with the Jest and minimatch tree. The published Jest version was already installed and the audit proposed a downgrade with a breaking-change flag. This development-only finding remains open. [minimatch advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
 - The original assessment specification and historical runner output were unavailable in the repository inspection. Test counts were checked against source. Pass counts and coverage percentages above remain historical. The Atlas database name is supplied context, with no live database verification in this handover.
 
@@ -227,4 +239,10 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - Added a six-case Playwright suite, configuration, and isolated app launcher under `frontend/e2e` and `frontend/playwright.config.js`. It binds to loopback, refuses an existing web server, and starts a disposable MongoDB replica set through the backend test setup. Cases cover mobile discovery and filters, keyboard and motion behavior, registration, login, booking, cancellation, a lost booking response, expiry, admin CRUD, failed search, and automated accessibility checks. [Playwright local server configuration](https://playwright.dev/docs/test-webserver)
 - The first run caught an interceptor registration race on reload into a protected route. `AppContext.jsx` now installs the interceptor before child read effects; the original assertion remains in the browser suite. `npm run test:e2e -- --repeat-each=2` passed all 12 executions after the fix with Chromium. No real accounts or data were used.
-- Backend `npm test` passed all 368 cases, frontend `npm test` passed three cases, and `npm run build` passed. Generated Playwright traces and reports are ignored. Checkpoint subject is `test: cover customer and admin workflows in Playwright (29)`. Next is Step 30.
+- Backend `npm test` passed all 368 cases, frontend `npm test` passed three cases, and `npm run build` passed. Generated Playwright traces and reports are ignored. Git checkpoint `35a3a0b`. Next was Step 30.
+
+### Step 30 — Deployment and CI/CD
+
+- Added a Node.js 24 runtime range, local same-origin delivery of the production frontend, a stricter frontend content policy, loopback binding by default, optional trusted proxy configuration, and graceful server shutdown. `docs/DEPLOYMENT.md` records build, readiness, configuration, and deployment boundaries. The read-only CI workflow performs locked installs, runtime dependency audits, coverage and threshold checks, frontend tests and build, and production Playwright verification. Action commits are pinned to verified releases. [Checkout release](https://github.com/actions/checkout/releases/tag/v7.0.1) · [Setup Node release](https://github.com/actions/setup-node/releases/tag/v7.2.0)
+- Added three delivery tests for deep links, response headers, routing boundaries, and an absent frontend build. The security and delivery run passed eight cases. The backend coverage pipeline passed 56 unit and 315 integration cases, and the application gate passed at 99.59% lines and 98.58% branches. Frontend unit tests passed all three cases and the build succeeded. All six Playwright cases passed against the built frontend and production delivery middleware. Both production audits reported zero findings.
+- A local startup of the production CLI against an isolated replica verified readiness, SPA fallback, CSP, and immutable hashed assets. Workflow YAML and action references were validated locally. Hosted CI, actual deployment, live Atlas, and POSIX shutdown behavior remain unverified in this Windows session. Checkpoint subject is `build: prepare verified production delivery and CI (30)`. Next is Step 31.

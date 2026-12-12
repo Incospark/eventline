@@ -166,7 +166,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 30 — Deployment and CI/CD
 
-- **Status and dependency** — Pending. Requires Step 29 and verified local test and build commands.
+- **Status and dependency** — Complete for local preparation. Production startup, checks, and browser flows passed. Hosted CI and external deployment remain pending authorization.
 - **Objective** — Prepare reproducible deployment and CI with credible runtime configuration and health monitoring.
 - **Implementation** — Pin a supported runtime and document environment variables, build, and deployment steps. Configure automated tests, builds, and security checks. Prepare health monitoring and production settings. External deployment, publication, and paid resources require explicit approval.
 - **Acceptance** — Repository configuration can be validated locally and documents how release verification, environment configuration, and health checks work. Record external checks as pending where authorization is required.
