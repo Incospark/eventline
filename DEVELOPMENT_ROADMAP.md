@@ -201,3 +201,17 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 | 42 Deployment | Local production delivery verified. Hosting, HTTPS, and a dedicated Atlas rollout require authorization. [Deployment guide](docs/DEPLOYMENT.md) |
 | 43 Submission | Local evidence and checklist prepared. The assessment requirements and AI-use policy are required before submission. [Submission checklist](docs/INTERVIEW.md#submission-checklist) |
 | 44 Technical interview | Prepared timed introductions, a walkthrough, a demo, and 55 questions with implementation references. [Technical interview guide](docs/TECHNICAL_INTERVIEW.md) |
+
+## Release preparation and authorization
+
+| Phase | Status and evidence |
+| --- | --- |
+| 45 Local release | Existing demo, production assets, API, Swagger, and both demo roles verified. |
+| 46 Assessment compliance | Intake checklist ready. Requirements and AI-use policy are pending, so compliance remains unverified. |
+| 47 GitHub release | Local history, ignore rules, and publishing procedure reviewed. Remote creation and publication await approval. |
+| 48 Hosted CI | Workflow and local commands reverified. A successful hosted run is pending publication. |
+| 49 Atlas | Explicit target and bootstrap guards verified on an isolated replica set. Live access, provisioning, and Atlas-specific verification await approval. |
+| 50 Deployment | Single-origin Render configuration validated locally. Destination, visibility, network settings, and cloud deploy await approval. |
+| 51 Live smoke | Hosted checklist ready. Hosted execution awaits deployment and approval of its test writes. |
+| 52 Submission package | Local evidence and release placeholders prepared. Assessment mapping and approved links remain pending. |
+| 53 Interview readiness | Timed explanation, demo, code walkthrough, and 55 implementation questions prepared. |

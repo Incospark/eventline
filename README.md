@@ -1,6 +1,6 @@
 # Eventline
 
-Eventline is a full-stack event ticket booking application. Customers can find events, reserve tickets, review booking history, and cancel eligible reservations. Administrators manage events and capacity. Booking, cancellation, and booking retries are backed by MongoDB transactions and verified with a local replica set.
+Eventline is a full-stack event ticket booking application. Customers can find events, reserve tickets, review booking history, and cancel eligible reservations. Administrators manage events and capacity. The central engineering problem is protecting inventory when customers compete for the same seats, retry a request after losing the response, or cancel while an administrator edits the event. MongoDB transactions, conditional writes, and idempotency keys protect these workflows, with regression tests using an isolated replica set.
 
 | Area | Implementation |
 | --- | --- |
@@ -35,7 +35,7 @@ For persistent development data, create a separate MongoDB replica set and confi
 npm --prefix backend run dev
 ```
 
-In a separate PowerShell window from the repository root, run `npm --prefix frontend run dev`. The dev UI defaults to `http://localhost:5173` and the API to `http://localhost:5000/api`. Use a `VITE_API_URL` override when the API is served elsewhere. Administrators are provisioned with the standalone `seed:admin` command against an intentionally configured database.
+In a separate PowerShell window from the repository root, run `npm --prefix frontend run dev`. The dev UI defaults to `http://localhost:5173` and the API to `http://localhost:5000/api`. Use a `VITE_API_URL` override when the API is served elsewhere. For an administrator, use the [explicit database bootstrap procedure](docs/DEPLOYMENT.md#bootstrap-the-first-administrator-after-approval) with your dedicated local database.
 
 ## API and booking behavior
 
@@ -69,3 +69,9 @@ For browser tests, install Chromium with `npx playwright install chromium` from 
 ## Development and AI assistance
 
 The initial project and later autonomous engineering used ChatGPT and Codex. Git milestones, source tests, and recorded results describe the actual development history. The original assessment specification and AI-use policy were unavailable in this workspace. Preserve real conversation exports under [prompts](prompts/README.md) only after checking them for secrets, and check the applicable assessment policy before submitting.
+
+## Release links
+
+- **GitHub repository** — Pending approved publication.
+- **Hosted application** — Pending approved deployment and smoke verification.
+- **Local walkthrough** — Use the disposable setup above and the [demonstration checklist](docs/INTERVIEW.md).

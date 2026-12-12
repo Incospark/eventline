@@ -4,9 +4,13 @@
 
 Eventline is a full-stack booking application. Users discover events, reserve tickets, and cancel eligible bookings. The main engineering challenge is keeping seat inventory correct across simultaneous bookings, missed responses, cancellations, and admin changes. MongoDB transactions and user-scoped idempotency keys protect those workflows.
 
-## 60-second introduction
+## Two-minute project explanation
 
-Eventline uses React, Express, and MongoDB. The API validates requests, checks the authenticated user’s permissions, and uses an atomic conditional inventory update inside a transaction. It stores a price snapshot with each booking and uses a scoped idempotency key for safe retries. Playwright drives the browser against an isolated MongoDB replica set. The repository includes a reproducible demo, the API contract, and measured verification results.
+Eventline supports a customer journey from discovering an event to booking tickets and cancelling a reservation. Administrators create and update listings and adjust capacity. React handles the workflows, Express enforces the API contract, and MongoDB stores users, events, and bookings.
+
+Suppose two customers try to book the final seat. The booking update only matches an active future event with sufficient seats, and the seat deduction and booking insert commit together. The cancellation path changes status and restores inventory in another transaction. Booking records store the price at purchase. If the browser loses a response, the client retries with the same idempotency key and the API looks up the booking for that user. A different request under the same key returns a conflict.
+
+The tests exercise those paths on a real disposable replica set. Query-plan measurements also show how the ordered category index reduces work on discovery's first page. The deployment design keeps the built React app and API on one origin. Talk through one trade-off, such as tab-scoped JWT storage or process-local rate limits, and point reviewers to the coverage report and the reproducible demo.
 
 ## Three-minute walkthrough
 
@@ -17,10 +21,25 @@ Eventline uses React, Express, and MongoDB. The API validates requests, checks t
 
 ## Five-minute live demo
 
-1. Open discovery. Filter by category and show a free listing.
-2. Sign in as a synthetic customer, book two tickets, verify the seat count and reference, and cancel.
-3. Sign in as the local admin, edit a fixture event, and explain why confirmed bookings constrain changes.
-4. Open Swagger and demonstrate the lost-response regression and its inventory assertion.
+| Time | Action |
+| --- | --- |
+| 0:00–0:50 | Open discovery, filter by category, and show a free listing. |
+| 0:50–2:30 | Sign in as a synthetic customer, book two tickets, verify the seat count and reference, then cancel and verify restoration. |
+| 2:30–3:45 | Sign in as the local administrator in a separate tab, edit a fixture event, and explain the confirmed-booking restrictions. |
+| 3:45–5:00 | Open Swagger. Show the lost-response test and the persisted inventory assertion. Prepare its local run before the interview. |
+
+## Ten-minute architecture walkthrough
+
+| Time | Explain and show |
+| --- | --- |
+| 0:00–1:30 | Trace a discovery request from the React route and Axios client to Express and the ordered MongoDB query. Show the model relationships. |
+| 1:30–3:00 | Follow login from the bcrypt comparison to a signed token, then show current-role checking and booking ownership in the API. Discuss tab storage and per-process limits. |
+| 3:00–5:00 | Walk through the seat precondition, transactional insert, price snapshot, confirmed-status cancellation, and admin write checks. Predict the outcome of the local last-seat contention test before showing it. |
+| 5:00–6:30 | Follow a simulated lost response through the Playwright test. Show the user-scoped partial unique index and explain the difference between same-request replay and a changed-request conflict. |
+| 6:30–8:00 | Compare category and literal search plans. Explain why the full-source coverage report and the `app.js` threshold have different denominators. |
+| 8:00–10:00 | Draw the same-origin deployment behind HTTPS, Atlas replica set, database-name guard, and readiness check. Explain what remains to verify on hosted infrastructure and during failover. |
+
+For reproducible race and retry demonstrations, use the exact commands in the [live walkthrough](INTERVIEW.md#demo-walkthrough) against disposable data.
 
 [Demo setup](../README.md) · [Architecture](ARCHITECTURE.md) · [Verified evidence](../PROJECT_STATUS.md) · [Deployment](DEPLOYMENT.md)
 
