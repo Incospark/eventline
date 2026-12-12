@@ -7,10 +7,11 @@ const cors = require('cors');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
+const { STATUS_CODES } = require('node:http');
 
 const { User, Event, Booking } = require('./models');
 
-const { fail, integer, queryInteger, string, date } = require('./rules');
+const { HttpError, fail, integer, queryInteger, string, date } = require('./rules');
 
 // ============================================================
 // 2. EXPRESS APPLICATION CONFIGURATION
@@ -40,11 +41,7 @@ app.use((req, res, next) => {
     Number(req.headers['content-length'] || 0) > 0;
 
   if (supportsRequestBody && hasRequestBody && !req.is('application/json')) {
-    return next(
-      Object.assign(new Error('Content-Type must be application/json'), {
-        status: 415,
-      })
-    );
+    return next(new HttpError(415, 'Content-Type must be application/json'));
   }
 
   next();
@@ -54,11 +51,25 @@ app.use((req, res, next) => {
 // JSON REQUEST BODY PARSER
 // ============================================================
 
-app.use(
-  express.json({
-    limit: '32kb',
-  })
-);
+const parseJson = express.json({ limit: '32kb' });
+
+app.use((req, res, next) => {
+  parseJson(req, res, (err) => {
+    if (err?.type === 'entity.parse.failed') {
+      return next(new HttpError(400, 'Malformed JSON request body'));
+    }
+
+    if (err?.type === 'entity.too.large') {
+      return next(new HttpError(413, 'Request body exceeds the allowed size'));
+    }
+
+    if (Number.isInteger(err?.status) && err.status >= 400 && err.status < 500) {
+      return next(new HttpError(err.status, STATUS_CODES[err.status] || 'Invalid request body'));
+    }
+
+    next(err);
+  });
+});
 
 // ============================================================
 // 3. ASYNCHRONOUS ERROR HANDLER
@@ -142,11 +153,7 @@ const admin = (req, res, next) => {
     return next();
   }
 
-  return next(
-    Object.assign(new Error('Admin required'), {
-      status: 403,
-    })
-  );
+  return next(new HttpError(403, 'Admin required'));
 };
 
 // ============================================================
@@ -852,22 +859,24 @@ app.use((err, req, res, next) => {
     return next(err);
   }
 
-  const status =
-    err.status ||
-    (err.code === 11000 ? 409 : ['ValidationError', 'CastError'].includes(err.name) ? 400 : 500);
-
-  if (status === 500) {
-    console.error('[Eventline API]', err.name, err.code || '');
+  if (err instanceof HttpError) {
+    return res.status(err.status).json({ message: err.message });
   }
 
-  res.status(status).json({
-    message:
-      status === 500
-        ? 'Internal server error'
-        : err.code === 11000
-          ? 'Duplicate value'
-          : err.message,
-  });
+  if (err instanceof mongoose.mongo.MongoServerError && err.code === 11000) {
+    return res.status(409).json({ message: 'Duplicate value' });
+  }
+
+  if (err instanceof mongoose.Error.CastError && err.path === '_id') {
+    return res.status(400).json({ message: 'Invalid resource identifier' });
+  }
+
+  if (err instanceof mongoose.Error.ValidationError || err instanceof mongoose.Error.CastError) {
+    return res.status(400).json({ message: 'Invalid data' });
+  }
+
+  console.error('[Eventline API] Unexpected request error');
+  res.status(500).json({ message: 'Internal server error' });
 });
 
 // ============================================================

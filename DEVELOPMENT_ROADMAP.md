@@ -1,6 +1,6 @@
 # Eventline development roadmap
 
-The first implementation milestone is **17.9.5.4 — Global error handler hardening**. Implementation begins only after explicit authorization from the user. Every milestone below is pending at handover. Record evidence and any blockers in [PROJECT_STATUS.md](PROJECT_STATUS.md) against the expectations in [QUALITY_STANDARDS.md](QUALITY_STANDARDS.md).
+Implementation was authorized starting with **17.9.5.4 — Global error handler hardening**. Record evidence and any blockers in [PROJECT_STATUS.md](PROJECT_STATUS.md) against the expectations in [QUALITY_STANDARDS.md](QUALITY_STANDARDS.md).
 
 Backend commands below run from `backend`. Frontend commands run from `frontend`. Use isolated replica sets for integration tests and isolated local environments for browser tests. Where a milestone introduces a script, record the final command and observed result in the status document.
 
@@ -8,7 +8,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 17.9.5.4 — Global error handler hardening
 
-- **Status and dependency** — Pending. Requires the existing error suite and explicit authorization to start implementation.
+- **Status and dependency** — Complete. The existing 30-case error suite and the full 290-case regression passed on isolated replica sets.
 - **Objective** — Resolve the four known error-response failures.
 - **Implementation** — Classify parser, Mongoose, trusted application, and unexpected errors through structured metadata or error classes. Preserve duplicate-record, authentication, authorization, business conflict, and generic `500` responses. Protect request contents and database details in responses and logs.
 - **Acceptance** — Malformed JSON returns `400` and `Malformed JSON request body`. Oversized bodies return `413` and `Request body exceeds the allowed size`. Invalid resource identifiers return `400` and `Invalid resource identifier`. Model validation failures return `400` and `Invalid data`. The existing assertions remain intact.

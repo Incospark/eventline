@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **17.9.5.4 — Global error handler hardening**. It is pending implementation authorization. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 are recorded as complete in the handover history. These are inherited milestone states.
+The next engineering step is **17.9.5.5 — Expanded validation unit testing**. Step 17.9.5.4 is complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -43,7 +43,7 @@ The next engineering step is **17.9.5.4 — Global error handler hardening**. It
 
 ## Test baseline and evidence
 
-The source inventory contains **290 test cases**. The handover reports a prior full run of **260 passing tests across 40 suites**, then a standalone 30-case error suite with **26 passing, four failing, zero skipped, and zero cancelled**. A passing 290-case regression has yet to be recorded. The documentation handover did not rerun those tests.
+At the end of Step 17.9.5.4 the full **290-case** baseline passed. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
 
 | Test file under `backend/tests/` | Cases |
 | --- | ---: |
@@ -59,9 +59,9 @@ The source inventory contains **290 test cases**. The handover reports a prior f
 
 Jest runs the unit tests. The Node.js test runner and Supertest exercise the exported Express app. `backend/tests/setup.js` creates a single-node WiredTiger replica set and scopes database cleanup to the connected local `eventline_test` database. Backend commands include `npm run test:unit`, `npm run test:integration`, `npm test`, and `npm run test:coverage`. Run them from `backend` when implementation is authorized.
 
-### Four known errors to resolve
+### Error response contract
 
-The existing assertions for these responses live in [backend/tests/errors.integration.cjs](backend/tests/errors.integration.cjs). The current error handler can forward the underlying error message in all four cases.
+The four assertions in [backend/tests/errors.integration.cjs](backend/tests/errors.integration.cjs) now pass. The handler classifies parser failures by structured metadata and Mongoose failures by type, returning a stable public message for each.
 
 | Error classification | HTTP status | Required `message` |
 | --- | ---: | --- |
@@ -70,7 +70,7 @@ The existing assertions for these responses live in [backend/tests/errors.integr
 | Mongoose cast failure for a resource identifier | 400 | `Invalid resource identifier` |
 | Mongoose model validation failure | 400 | `Invalid data` |
 
-Preserve duplicate-record, authentication, authorization, business conflict, and generic `500` responses. Use error classes or structured metadata. Verify the existing tests with the local replica set.
+The regression also verified duplicate-record, authentication, authorization, business conflict, and generic `500` responses against local replica sets.
 
 ### Historical coverage
 
@@ -91,4 +91,8 @@ These measurements precede the latest additions and come from the handover. The 
 
 ## Latest execution results
 
-The documentation handover verified the independent Git root, `codex-development`, and the `main` recovery reference. It reviewed package scripts, the isolated test setup, API routes, and the four error assertions. The four handover documents are the only change in this milestone. Test, build, database, and deployment results were outside this session's scope. Resume at Step 17.9.5.4 after explicit user authorization.
+### Step 17.9.5.4 — Global error handler hardening
+
+- `backend/src/app.js` and `backend/src/rules.js` now distinguish trusted application responses, one scoped JSON parser, typed MongoDB and Mongoose failures, and unexpected errors. Unexpected responses and logs omit request data and exception diagnostics. Existing test assertions were preserved.
+- `node --test --test-concurrency=1 tests/errors.integration.cjs` passed 30 of 30 cases after the change, with zero failures, skips, or cancellations. `npm test` passed 8 Jest cases and 282 integration cases. The npm CLI recorded exit 0 for both runners and the parent command; the PowerShell wrapper returned 1 while capturing the first npm update notice. Node.js 24.13.1 and isolated MongoDB 8.3.16 were used. Coverage was outside this verification.
+- Checkpoint subject is `fix: sanitize API errors (17.9.5.4)`. Next is 17.9.5.5.

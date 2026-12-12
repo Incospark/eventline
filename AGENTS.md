@@ -23,4 +23,4 @@
 5. Record the commands, actual outcomes, limits, and next actionable step in `PROJECT_STATUS.md`. Update milestone status in the roadmap only when its acceptance criteria are met.
 6. Stage reviewed work and create a descriptive local checkpoint on `codex-development`. Continue to the next approved milestone. If execution is interrupted, leave the status accurate enough for a new session to resume.
 
-The documentation handover ends before implementation. Begin Step 17.9.5.4 only after the user explicitly authorizes implementation.
+The documentation handover is complete. The user authorized implementation starting at Step 17.9.5.4 and continuing through the remaining approved milestones in dependency order.

@@ -6,10 +6,15 @@
 // 1. STANDARD API ERROR GENERATOR
 // ============================================================
 
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
 const fail = (status, message) => {
-  throw Object.assign(new Error(message), {
-    status,
-  });
+  throw new HttpError(status, message);
 };
 
 // ============================================================
@@ -147,6 +152,7 @@ const date = (value) => {
 // ============================================================
 
 module.exports = {
+  HttpError,
   fail,
   integer,
   queryInteger,
