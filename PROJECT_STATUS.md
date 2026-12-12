@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **17.9.5.7 — Complete regression testing**. Steps 17.9.5.4–17.9.5.6 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **17.9.6 — Production-only coverage reporting**. Steps 17.9.5.4–17.9.5.7 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -43,7 +43,7 @@ The next engineering step is **17.9.5.7 — Complete regression testing**. Steps
 
 ## Test baseline and evidence
 
-At the end of Step 17.9.5.4 the full **290-case** baseline passed. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
+The current full **339-case** regression passed at Step 17.9.5.7. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
 
 | Test file under `backend/tests/` | Cases |
 | --- | ---: |
@@ -107,4 +107,10 @@ These measurements precede the latest additions and come from the handover. The 
 
 - Added two cases in `backend/tests/errors.integration.cjs` for non-identifier cast errors and for unexpected errors carrying a client status. The latter verifies both the generic response and the redacted server log. Reviewed existing assertions for auth, duplicate records, conflicts, rollback, and recovery.
 - `node --test --test-concurrency=1 tests/errors.integration.cjs tests/validation.integration.cjs tests/bookings.integration.cjs` passed all 137 tests with zero failures, skips, or cancellations on Node.js 24.13.1 with isolated replica sets. No performance changes were made.
-- Checkpoint subject is `test: verify API error contracts and rollback (17.9.5.6)`. Next is 17.9.5.7.
+- Git checkpoint `24dd42a`. Next was 17.9.5.7.
+
+### Step 17.9.5.7 — Complete regression testing
+
+- `npm test` exited successfully with **55 Jest unit tests and 284 integration tests passing**, with zero failures, skips, and cancellations. The integration runner reported 44 suites. Node.js 24.13.1 and isolated MongoDB 8.3.16 were used.
+- This milestone verifies the combined error-handling and validation changes without additional code or tests. Coverage measurement follows in 17.9.6.
+- Checkpoint subject is `docs: record full backend regression (17.9.5.7)`. Next is 17.9.6.

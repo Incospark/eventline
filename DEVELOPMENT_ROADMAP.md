@@ -32,7 +32,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 17.9.5.7 — Complete regression testing
 
-- **Status and dependency** — Pending. Requires 17.9.5.6.
+- **Status and dependency** — Complete. All 339 backend cases passed with zero failures, skips, or cancellations.
 - **Objective** — Establish a verified green backend regression after the error and validation work.
 - **Implementation** — Run the entire backend suite against the isolated test setup. Diagnose and address regressions while preserving existing behaviors and assertions.
 - **Acceptance** — Every expected test passes, including the original 290 cases and the added validation cases. Record counts and account for failures, skips, and cancellations.
