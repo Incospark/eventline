@@ -95,10 +95,10 @@ const date = (value) => {
   // YYYY-MM-DDTHH:mm:ss
   // YYYY-MM-DDTHH:mm:ss.SSS
   //
-  // Timestamps may include Z or a timezone offset.
+  // Timestamps without an explicit timezone are interpreted as UTC.
 
   const datePattern =
-    /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(?:Z|[+-]\d{2}:\d{2})?)?$/;
+    /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 
   const match = value.match(datePattern);
 
@@ -138,7 +138,8 @@ const date = (value) => {
 
   // Parse only after validating calendar components.
 
-  const parsed = new Date(value);
+  const utcInput = match[4] !== undefined && match[8] === undefined ? `${value}Z` : value;
+  const parsed = new Date(utcInput);
 
   if (!Number.isFinite(parsed.getTime())) {
     fail(400, 'Invalid date');

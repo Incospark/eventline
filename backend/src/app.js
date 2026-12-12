@@ -83,6 +83,13 @@ app.use((req, res, next) => {
 // 3. ASYNCHRONOUS ERROR HANDLER
 // ============================================================
 
+const requireJsonObject = (req, _res, next) => {
+  if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+    fail(400, 'Request body must be a JSON object');
+  }
+  next();
+};
+
 const wrap = (handler) => {
   return (req, res, next) => {
     Promise.resolve()
@@ -253,6 +260,7 @@ app.get('/api/health', (req, res) => {
 app.post(
   '/api/auth/register',
   limitRegistration,
+  requireJsonObject,
 
   wrap(async (req, res) => {
     const body = req.body;
@@ -277,6 +285,7 @@ app.post(
   '/api/auth/login',
   limitLogin,
   limitLoginIdentity,
+  requireJsonObject,
 
   wrap(async (req, res) => {
     const submittedPassword = req.body.password;
@@ -332,6 +341,7 @@ app.post(
 
   auth,
   admin,
+  requireJsonObject,
 
   wrap(async (req, res) => {
     const totalSeats = integer(req.body.totalSeats, 1, 1000000);
@@ -565,6 +575,7 @@ app.put(
 
   auth,
   admin,
+  requireJsonObject,
 
   wrap(async (req, res) => {
     const result = await tx(async (dbSession) => {
@@ -647,6 +658,7 @@ app.post(
 
   auth,
   admin,
+  requireJsonObject,
 
   wrap(async (req, res) => {
     const seats = integer(req.body.seats, 1, 1000000);
@@ -700,6 +712,7 @@ app.post(
   '/api/events/:id/book',
 
   auth,
+  requireJsonObject,
 
   wrap(async (req, res) => {
     const tickets = integer(req.body.tickets, 1, 1000000);

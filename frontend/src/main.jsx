@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Link, useNavigate, useParams } from 'react-router-dom';
 
 import axios from 'axios';
+import { eventFilters } from './event-filters';
 import './style.css';
 
 // ============================================================
@@ -206,20 +207,8 @@ function Events() {
   const handleSearch = (event) => {
     event.preventDefault();
 
-    const formFilters = Object.fromEntries(
-      [...new FormData(event.target)].filter(([, value]) => value)
-    );
-
-    // Convert Rupees Into Paise
-
-    for (const key of ['minPrice', 'maxPrice']) {
-      if (formFilters[key]) {
-        formFilters[key] = Math.round(Number(formFilters[key]) * 100);
-      }
-    }
-
     setPage(1);
-    setFilters(formFilters);
+    setFilters(eventFilters(new FormData(event.target)));
   };
 
   return (
@@ -248,20 +237,20 @@ function Events() {
         {/* Date Filters */}
 
         <label>
-          From
+          From (UTC)
           <input name="from" type="date" />
         </label>
 
         <label>
-          To
+          To (UTC)
           <input name="to" type="date" />
         </label>
 
         {/* Price Filters */}
 
-        <input name="minPrice" type="number" min="0" placeholder="Min ₹" />
+        <input name="minPrice" type="number" min="0" step="0.01" placeholder="Min ₹" />
 
-        <input name="maxPrice" type="number" min="0" placeholder="Max ₹" />
+        <input name="maxPrice" type="number" min="0" step="0.01" placeholder="Max ₹" />
 
         <button>Search</button>
       </form>

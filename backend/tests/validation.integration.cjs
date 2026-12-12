@@ -126,6 +126,29 @@ function listEvents(query = {}) {
 // ============================================================
 
 describe('HTTP Request Body Validation', () => {
+  test('requires a JSON object on each route that consumes request fields', async () => {
+    const event = await createStoredEvent();
+    const requests = [
+      request(app).post('/api/auth/register'),
+      request(app).post('/api/auth/login'),
+      request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`),
+      request(app).put(`/api/events/${event._id}`).set('Authorization', `Bearer ${adminToken}`),
+      request(app).post(`/api/events/${event._id}/add-seats`).set('Authorization', `Bearer ${adminToken}`),
+      request(app).post(`/api/events/${event._id}/book`).set('Authorization', `Bearer ${customerToken}`),
+    ];
+
+    for (const invalidRequest of requests) {
+      const response = await invalidRequest.send([]).expect(400);
+      assert.deepEqual(response.body, { message: 'Request body must be a JSON object' });
+    }
+
+    const stored = await Event.findById(event._id);
+    assert.equal(stored.availableSeats, event.availableSeats);
+    assert.equal(stored.totalSeats, event.totalSeats);
+    assert.equal(await Event.countDocuments(), 1);
+    assert.equal(await Booking.countDocuments(), 0);
+  });
+
   test('rejects malformed JSON request bodies', async () => {
     const response = await request(app)
       .post('/api/events')
@@ -286,6 +309,17 @@ describe('Text Field Validation', () => {
 // ============================================================
 
 describe('Date Validation and Filtering', () => {
+  test('uses UTC for zone-free event timestamps and search boundaries', async () => {
+    const day = futureDate().slice(0, 10);
+    const time = `${day}T15:30`;
+    const included = await createStoredEvent({ code: 'EXACT-UTC', date: time });
+    await createStoredEvent({ code: 'LATER-UTC', date: `${day}T15:31Z` });
+    assert.equal(included.date, `${time}:00.000Z`);
+
+    const response = await listEvents({ from: time, to: time }).expect(200);
+    assert.deepEqual(response.body.items.map(({ code }) => code), ['EXACT-UTC']);
+  });
+
   test('rejects invalid start-date query parameters', async () => {
     const response = await listEvents({
       from: 'invalid-date',

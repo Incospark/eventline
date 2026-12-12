@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **21 — Comprehensive API validation review**. Steps 17.9.5.4–17.9.8 and Steps 18–20 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **22 — Database optimization and performance**. Steps 17.9.5.4–17.9.8 and Steps 18–21 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -43,11 +43,11 @@ The next engineering step is **21 — Comprehensive API validation review**. Ste
 
 ## Test baseline and evidence
 
-The current full **361-case** regression passed at Step 20. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
+The current full **364-case** backend regression passed at Step 21. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
 
 | Test file under `backend/tests/` | Cases |
 | --- | ---: |
-| `rules.test.js` | 55 |
+| `rules.test.js` | 56 |
 | `database.integration.cjs` | 4 |
 | `auth.integration.cjs` | 33 |
 | `events.integration.cjs` | 51 |
@@ -56,7 +56,7 @@ The current full **361-case** regression passed at Step 20. The handover reporte
 | `idempotency.integration.cjs` | 10 |
 | `security.integration.cjs` | 5 |
 | `authorization.integration.cjs` | 47 |
-| `validation.integration.cjs` | 59 |
+| `validation.integration.cjs` | 61 |
 | `health.integration.cjs` | 12 |
 | `errors.integration.cjs` | 32 |
 
@@ -98,9 +98,9 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 ## Known limitations and discrepancies
 
-- The current README lists integration suites as future work and omits the health route. The suites and route exist in source. Its reference to Atlas integration testing does not describe the automated test setup, which uses the local replica set.
+- The current README lists some existing integration suites as future work. Its reference to Atlas integration testing does not describe the automated test setup, which uses the local replica set.
 - The README advises Node.js 22. The inspected workstation has Node.js 24.13.1 and npm 11.1.0. An official supported runtime and CI matrix remain to be verified during deployment preparation.
-- The frontend stores the session in React memory, so a reload clears it. The admin screen uses the public upcoming-events list and requests up to 100 results. Frontend automation and the premium redesign remain pending.
+- The frontend stores the session in React memory, so a reload clears it. The admin screen uses the public upcoming-events list and requests up to 100 results. Browser automation and the premium redesign remain pending.
 - Login and registration quotas are local to each API process. A multi-instance deployment needs shared throttling and an explicit trusted-proxy policy. Sign-out clears the frontend token and the server continues to enforce its eight-hour expiration and current database permissions. Server-side token revocation, MFA, and centralized authentication telemetry remain outside the current implementation. The established duplicate-registration `409` remains observable.
 - The latest production audits reported zero findings. The backend development audit reported 18 moderate dependency entries associated with the Jest and minimatch tree. The published Jest version was already installed and the audit proposed a downgrade with a breaking-change flag. This development-only finding remains open. [minimatch advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
 - The original assessment specification and historical runner output were unavailable in the repository inspection. Test counts were checked against source. Pass counts and coverage percentages above remain historical. The Atlas database name is supplied context, with no live database verification in this handover.
@@ -168,4 +168,11 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 - `backend/src/security.js` and `app.js` implement a five-minute window with 25 login requests per IP, eight failed logins per normalized identity and IP, and 30 registrations per IP. Login runs a bcrypt comparison for both missing and existing accounts with string passwords and retains the generic credential response. CORS allows only the configured browser origin, and API responses carry no-store and browser hardening headers. Server and seed entry points emit safe configuration errors. Existing JWT, authorization, ownership, numeric/text validation, query allowlisting, and error redaction were reviewed. [OWASP Authentication guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) · [OWASP REST guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) · [Express security guidance](https://expressjs.com/advanced/best-practice-security/)
 - Added `express-rate-limit` 8.7.6 and upgraded `react-router-dom` to 7.18.7 to clear the affected router dependency. Package manifests and lockfiles record the changes. Both production audits and the full frontend audit reported zero findings. The full backend audit still reports the development-only issue above. The frontend production build passed with bundler warnings about ignored upstream React client directives. [React Router advisory](https://github.com/advisories/GHSA-x8j4-g9rr-8j87) · [Rate-limit store behavior](https://express-rate-limit.mintlify.app/reference/stores)
 - Added five cases in `backend/tests/security.integration.cjs` for CORS, headers, credential handling, rate limits, and redacted entry-point logs. The targeted security, auth, authorization, and errors run passed 117 cases. `npm test` passed 55 unit and 306 integration cases. `npm run test:coverage:gate` passed with 99.58% application line coverage and 99.01% branch coverage. No failures, skips, or cancellations were reported. Measurements used Node.js 24.13.1 and isolated MongoDB 8.3.16.
-- Checkpoint subject is `fix: harden authentication and API protections (20)`. Next is Step 21.
+- Git checkpoint `95a26cd`. Next was Step 21.
+
+### Step 21 — Comprehensive API validation review
+
+- Reviewed validation, auth precedence, route identifiers, and business conflicts across the documented operations. `backend/src/app.js` now applies a JSON-object requirement to the six routes that consume fields. `backend/src/rules.js` interprets zone-free timestamps as UTC, while explicit offsets and inclusive UTC date-only search behavior are preserved. `README.md` records those choices and the listing query contract. Unknown routes and existing business conflict statuses are preserved.
+- The frontend now labels UTC date filters and accepts decimal rupee inputs. `frontend/src/event-filters.js` serializes integer paise and preserves date-only values. The admin form continues converting local input to a UTC timestamp before submission.
+- Added one backend unit case, two validation integration cases, and the first frontend request contract test. With `TZ=Asia/Kolkata`, the targeted validation run passed 61 tests and `npm test` passed 56 unit and 308 integration cases. Frontend `npm test` passed one case and `npm run build` passed. There were zero failures, skips, or cancellations. Coverage was last measured at Step 20.
+- Checkpoint subject is `fix: standardize API inputs and UTC dates (21)`. Next is Step 22.

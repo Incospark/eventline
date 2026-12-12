@@ -28,6 +28,7 @@ npm run dev
 Open http://localhost:5173. API: http://localhost:5000/api. Frontend can override API via VITE_API_URL. Prices in API are integer paise; UI displays rupees. Login state is in memory and resets on reload.
 
 ## API
+- GET /api/health returns `200` when the database is connected and `503` otherwise.
 - POST /api/auth/register, /login (under /api/auth)
 - GET /api/events, /api/events/search, /api/events/:id
 - POST /api/events; PUT and DELETE /api/events/:id (admin)
@@ -38,6 +39,10 @@ Open http://localhost:5173. API: http://localhost:5000/api. Frontend can overrid
 Send Authorization: Bearer TOKEN. Event creation/update fields: code, name, venue, category, date (ISO timestamp), price (paise), totalSeats. Deletion is soft deletion to retain history. Date changes and capacity reductions conflicting with confirmed bookings are rejected.
 
 Bookings accept an optional `Idempotency-Key` header scoped to the signed-in user. Choose a new key for each intended booking and reuse it on retries of the same event and ticket quantity. Keys accept 1–128 letters, digits, dots, underscores, colons, or hyphens. A new booking returns `201`, an identical replay returns the current booking with `200`, and changing the request while reusing the same key returns `409`. A failed transaction leaves the key available for retry.
+
+Registration, login, event creation and update, seat additions, and booking consume JSON objects. Cancellation and deletion need no body. Prices and quantities are integers. JSON parsing and model validation return `400`, unsupported request media types return `415`, and request bodies above 32 KB return `413`.
+
+The list and search endpoints accept `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `page`, and `limit`. Price filters use integer paise. Pagination accepts `page` from 1 to 10,000 and `limit` from 1 to 100. Event dates and search timestamps accept explicit offsets or `Z`. Zone-free timestamps use UTC. Date-only boundaries represent UTC calendar days, including the entire selected `to` day. The admin form converts the entered local time to an explicit UTC timestamp before sending it.
 
 ## Verification still required
 Run dependency installation, frontend build, backend tests and Atlas integration tests. Unit tests currently cover numeric/date validation only. Add Supertest integration tests for authentication, event CRUD, concurrent bookings/cancellations, rollback, authorization, filters and frontend tests. Verify timezone boundaries, rate limiting, validation, accessibility and all assessment-specific rules. No real database or browser test results are claimed. Admin list currently shows upcoming events only. No deployment or screenshots included.

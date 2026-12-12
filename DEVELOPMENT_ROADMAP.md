@@ -90,7 +90,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 21 — Comprehensive API validation review
 
-- **Status and dependency** — Pending. Requires the security and request contracts from Step 20.
+- **Status and dependency** — Complete. Documented input contracts, verified timezone behavior outside UTC, and passed backend and frontend tests and the frontend build.
 - **Objective** — Verify consistent validation and frontend interoperability across all endpoints.
 - **Implementation** — Review malformed bodies, identifier handling, unsupported parameters, boundary values, timezone interpretation, and business conflicts. Standardize and document date and time conventions and audit frontend query serialization.
 - **Acceptance** — All endpoints have documented validation behavior, status codes, and timezone rules. Frontend queries remain compatible with strict validation.
