@@ -98,7 +98,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 22 — Database optimization and performance
 
-- **Status and dependency** — Pending. Requires stable query and transaction contracts from Step 21.
+- **Status and dependency** — Complete. Isolated query plans show less category-list work with the ordered index, and 118 database and booking regression cases passed.
 - **Objective** — Measure database behavior and improve it where the evidence warrants changes.
 - **Implementation** — Use representative isolated data to review indexes, query plans, projections, pagination, search, and transaction duration. Measure a baseline before changing query or index behavior. Adopt caching only if measured requirements justify it.
 - **Acceptance** — Record dataset characteristics, methodology, and before-and-after measurements for changes. Preserve query semantics, stored data compatibility, and booking invariants.

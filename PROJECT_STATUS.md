@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **22 — Database optimization and performance**. Steps 17.9.5.4–17.9.8 and Steps 18–21 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **23 — Swagger/OpenAPI documentation**. Steps 17.9.5.4–17.9.8 and Steps 18–22 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -175,4 +175,11 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 - Reviewed validation, auth precedence, route identifiers, and business conflicts across the documented operations. `backend/src/app.js` now applies a JSON-object requirement to the six routes that consume fields. `backend/src/rules.js` interprets zone-free timestamps as UTC, while explicit offsets and inclusive UTC date-only search behavior are preserved. `README.md` records those choices and the listing query contract. Unknown routes and existing business conflict statuses are preserved.
 - The frontend now labels UTC date filters and accepts decimal rupee inputs. `frontend/src/event-filters.js` serializes integer paise and preserves date-only values. The admin form continues converting local input to a UTC timestamp before submission.
 - Added one backend unit case, two validation integration cases, and the first frontend request contract test. With `TZ=Asia/Kolkata`, the targeted validation run passed 61 tests and `npm test` passed 56 unit and 308 integration cases. Frontend `npm test` passed one case and `npm run build` passed. There were zero failures, skips, or cancellations. Coverage was last measured at Step 20.
-- Checkpoint subject is `fix: standardize API inputs and UTC dates (21)`. Next is Step 22.
+- Git checkpoint `babb677`. Next was Step 22.
+
+### Step 22 — Database optimization and performance
+
+- Added `_id` to the category event index after comparing the original index and its candidate with `npm run benchmark:events`. The reproducible script at `backend/scripts/benchmark-events.cjs` compares ordered pages on the same 6,000-event dataset. It verifies identical returned IDs and ordering and reports MongoDB `executionStats`. The API query shape and projections are unchanged.
+- The first category page examined 995 keys and documents with the original index and 20 with the ordered index. Offset 180 changed from 995 keys and documents to 200 keys and 20 documents. The ordered plans avoided a blocking sort. Both benchmark runs produced those counts on isolated MongoDB 8.3.16. The measured case-insensitive name search still examined 4,088 documents to return 20 results. Deep offset pagination still advances through index keys.
+- Reviewed list projections and booking transaction work. Event responses retain their existing document fields. Booking transactions use the inventory update and booking write, with an indexed lookup for keyed requests. The measurements describe query-plan work on this dataset. Request latency, transaction latency, production behavior, and alternate search infrastructure were outside these measurements. Existing Atlas indexes were untouched.
+- Ran the database, events, bookings, concurrency, and idempotency tests with the native runner. All 118 passed with zero failures, skips, or cancellations. The benchmark additionally asserts that the index preserves page data and order. Checkpoint subject is `perf: align the category index with event sorting (22)`. Next is Step 23.
