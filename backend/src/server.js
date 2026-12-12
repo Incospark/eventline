@@ -32,7 +32,10 @@ async function start() {
         resolve(server);
       });
     });
+    let shuttingDown = false;
     const shutdown = () => {
+      if (shuttingDown) return;
+      shuttingDown = true;
       const stopConnections = setTimeout(() => server.closeAllConnections(), 10000);
       stopConnections.unref();
       server.close(() => {

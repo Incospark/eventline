@@ -1,7 +1,8 @@
 module.exports = {
   testEnvironment: 'node',
 
-  testMatch: ['**/tests/**/*.test.js'],
+  testMatch: ['<rootDir>/tests/**/*.test.js'],
+  modulePathIgnorePatterns: ['<rootDir>/.cache/'],
 
   testTimeout: 120000,
 

@@ -61,4 +61,29 @@ Pop-Location
 
 Set `EVENTLINE_BROWSER_EXECUTABLE` to an installed compatible Chromium executable to use it for local tests. Set `EVENTLINE_E2E_PORT` if the default loopback port `4174` is occupied. The test launcher refuses to reuse an existing web service and starts its own database. See the [Playwright CI instructions](https://playwright.dev/docs/ci) for browser system dependencies on Linux.
 
-Production publishing, hosted CI execution, and verifying live infrastructure require a separately authorized environment. The latest results and remaining limitations are in [PROJECT_STATUS.md](../PROJECT_STATUS.md).
+Run the built suite in the other supported engines from the repository root.
+
+```powershell
+Push-Location frontend
+npx playwright install firefox webkit
+$env:EVENTLINE_E2E_PRODUCTION = '1'
+$env:EVENTLINE_E2E_PORT = '4175'
+$env:EVENTLINE_BROWSER_ENGINE = 'firefox'
+npm run test:e2e
+$env:EVENTLINE_BROWSER_ENGINE = 'webkit'
+npm run test:e2e
+Remove-Item Env:EVENTLINE_BROWSER_ENGINE, Env:EVENTLINE_E2E_PORT, Env:EVENTLINE_E2E_PRODUCTION
+Pop-Location
+```
+
+## Hosted CI after authorized publication
+
+Enable GitHub Actions for the repository. Open **Actions**, select **Eventline checks**, choose **Run workflow**, and select `codex-development`. Alternatively, from an authenticated checkout of the published repository, run `gh workflow run ci.yml --ref codex-development` and then `gh run list --workflow ci.yml --branch codex-development`. Use `gh run watch <run-id> --exit-status` and confirm the checked commit matches the intended branch head. The workflow creates its own test database. It needs no Atlas or application secrets. [GitHub manual workflow instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+
+## Hosting options
+
+- For a preview, a single Render web service can build both packages and serve the React bundle and API on one origin. A free web service can sleep during inactivity and cold starts can interrupt a timed demo. Confirm current plan limits and select an always-on plan or a small managed Linux host with a TLS proxy for a time-sensitive demonstration. [Render Express guide](https://render.com/docs/deploy-node-express-app) · [Render free-instance limits](https://render.com/docs/free)
+- For a Render-style build service, use `npm ci --prefix backend && npm ci --prefix frontend && npm --prefix frontend run build` as the build command and `npm --prefix backend start` as the start command. Use Node.js 24, `NODE_ENV=production`, `SERVE_FRONTEND=1`, `HOST=0.0.0.0`, the host-provided port, and `/api/health` for the health check. Store the JWT signing key and MongoDB URI in the host's secret configuration. Keep the relative frontend API URL.
+- Provision a dedicated approved Atlas replica-set database and a least-privilege application user. Allow the deployment's documented outbound addresses in Atlas. Configure trusted proxy addresses only after verifying how that host handles forwarded headers. Verify HTTPS, health, a deep link, and a smoke booking and cancellation on the new database before handing off the URL. [Atlas IP access lists](https://www.mongodb.com/docs/atlas/security/ip-access-list/)
+
+Production publishing, hosted CI execution, and verifying live infrastructure require a separately authorized environment. See the [latest verification](../PROJECT_STATUS.md) and the [engineering review](ENGINEERING_REVIEW.md).

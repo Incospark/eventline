@@ -1,0 +1,20 @@
+# Eventline engineering review
+
+## Findings and remaining exposure
+
+| Finding | Impact and disposition |
+| --- | --- |
+| Backend development dependency advisories | The full audit counts 18 moderate entries. They originate in `glob` and `minimatch` in the Jest dependency graph. The reported issues concern filesystem traversal cancellation, ignore matching, or resource consumption while processing glob patterns. The production dependency audit excludes this graph. Build and test environments should still treat repository inputs and globs as trusted. npm's proposed broad fix selects an older Jest version. The lockfile remains on the verified release pending a compatible fix. |
+| Tab-scoped bearer sessions | The browser keeps the JWT in `sessionStorage`. The token is JavaScript-readable, making script injection a security boundary. The production bundle has a same-origin CSP, and React escapes event text. Logout clears the local session. A copied token remains usable until expiry unless its user becomes invalid. Evaluate revocation or a different session architecture against the actual deployment's needs. |
+| Per-process credential limits | Login is limited by request source and identity, and registration has its own limit. Limits reset on a restart and apply independently per process. A scaled deployment should verify a shared or edge limit policy and the trusted proxy configuration. |
+| Replica-set and index verification | Booking and cancellation use transactions and conditional writes. Isolated single-node replica tests cover transaction rollback, repeated requests, contention and administrative constraints. Multi-node failover and live index rollout require a dedicated approved environment. Deep offsets and literal case-insensitive search can still examine many records. |
+| Startup and shutdown | Startup validates the port and environment, connects, initializes indexes, and only then listens. Health reports driver connection state. Fatal and request failure logs omit connection details and user data. The drain handler now has a guard against duplicate signal execution. The hosted load-balancer and Linux signal lifecycle remain unverified. |
+| Local test discovery | Jest could discover archived copies under the local cache and report misleading failures from an older checkout. Backend unit discovery now targets the actual backend test directory and excludes the cache. |
+
+## Controls reviewed
+
+- JWT verification pins the algorithm, issuer, and audience. The API loads the current user and role before protected work. Booking history and cancellation are scoped to the authenticated user. Event writes require administrator authorization independently of the browser controls. bcrypt uses a cost of 12 and login performs a password comparison for both account outcomes. [API implementation](../backend/src/app.js) · [Rate limits](../backend/src/security.js)
+- Route validators check types, ranges, IDs, and allowed fields. Search escapes regular expression metacharacters and access checks happen server-side. The browser sends an explicit bearer header, with no application authentication cookie automatically attached to cross-site requests. CORS uses a configured origin, and the built frontend can use a relative API URL on the same origin. [Input rules](../backend/src/rules.js) · [Production delivery](../backend/src/delivery.js)
+- The isolated tests assert response redaction, ownership, seat counts after rejected and concurrent writes, and booking replay after a lost response. The source review checked tracked and intended text for common credential signatures and Git history paths for ignored artifacts. Current and prior synthetic test credentials are fixture data. [Security tests](../backend/tests/security.integration.cjs) · [Concurrency tests](../backend/tests/concurrency.integration.cjs) · [Idempotency tests](../backend/tests/idempotency.integration.cjs)
+
+[OWASP authentication guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) · [OWASP REST security guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
