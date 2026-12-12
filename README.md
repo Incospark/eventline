@@ -9,11 +9,13 @@ Eventline is a full-stack event ticket booking application. Customers can find e
 | Data | MongoDB replica set with users, events, and bookings |
 | Verification | Jest, Node's test runner, Supertest, Playwright, and axe-core |
 
-[Architecture](docs/ARCHITECTURE.md) · [API specification](backend/openapi.json) · [Deployment and CI](docs/DEPLOYMENT.md) · [Design and artwork](frontend/DESIGN.md) · [Demonstration and interview](docs/INTERVIEW.md) · [Verified status](PROJECT_STATUS.md)
+[Architecture](docs/ARCHITECTURE.md) · [API specification](backend/openapi.json) · [Deployment and CI](docs/DEPLOYMENT.md) · [Design and artwork](frontend/DESIGN.md) · [Engineering review](docs/ENGINEERING_REVIEW.md) · [Demo and submission](docs/INTERVIEW.md) · [Technical interview practice](docs/TECHNICAL_INTERVIEW.md) · [Verified status](PROJECT_STATUS.md)
+
+[Desktop discovery](docs/screenshots/discovery-desktop.webp) · [Mobile discovery](docs/screenshots/discovery-mobile.webp) · [Booking history](docs/screenshots/booking-history.webp) · [Administration](docs/screenshots/administration.webp)
 
 ## Run a disposable demo
 
-Install Node.js 24. From the repository root, run the following in PowerShell. The demo starts its own localhost API and temporary MongoDB replica set, with three illustrative events and a test administrator. It discards its data when stopped.
+Install Node.js 24. From the repository root, run the following in PowerShell. The demo starts its own localhost API and temporary MongoDB replica set, with four illustrative events and a test administrator. It discards its data when stopped.
 
 ```powershell
 npm ci --prefix backend
@@ -39,6 +41,13 @@ In a separate PowerShell window from the repository root, run `npm --prefix fron
 
 Swagger UI lives at `/api/docs/`, the machine-readable document at `/api/openapi.json`, and readiness at `/api/health`. Signed-in requests use `Authorization: Bearer <token>`. See the specification for payloads, access rules, and status codes.
 
+| Area | API surface |
+| --- | --- |
+| Accounts | `POST /api/auth/register`, `POST /api/auth/login` |
+| Discovery | `GET /api/events`, `GET /api/events/search`, `GET /api/events/{id}` |
+| Bookings | `POST /api/events/{id}/book`, `GET /api/bookings/me`, `POST /api/bookings/{id}/cancel` |
+| Administration | `POST /api/events`, `PUT /api/events/{id}`, `POST /api/events/{id}/add-seats`, `DELETE /api/events/{id}` |
+
 - Prices use integer paise. Timestamp inputs with no timezone use UTC. A date-only end filter includes the whole UTC calendar day.
 - Booking accepts an optional `Idempotency-Key` header. Use a new key for each intended booking and reuse it on a retry of the same event and quantity. The API returns `201` for a new booking, `200` for an identical replay, and `409` for a changed request using the same key.
 - Booking and seat deduction commit together. Cancellation restores seats only once and preserves history. The booked price remains fixed after event repricing.
@@ -55,7 +64,7 @@ Swagger UI lives at `/api/docs/`, the machine-readable document at `/api/openapi
 | `npm --prefix frontend run build` | Frontend production bundle |
 | `npm --prefix frontend run test:e2e` | Playwright tests using local services and disposable fixtures |
 
-For browser tests, install Chromium with `npx playwright install chromium` from `frontend`, or set `EVENTLINE_BROWSER_EXECUTABLE` to an installed compatible Chromium executable. Set `EVENTLINE_E2E_PRODUCTION=1` after building to test the release bundle. Current test results, coverage scopes, and remaining verification gaps are recorded in [project status](PROJECT_STATUS.md).
+For browser tests, install Chromium with `npx playwright install chromium` from `frontend`, or set `EVENTLINE_BROWSER_EXECUTABLE` to an installed compatible Chromium executable. Set `EVENTLINE_E2E_PRODUCTION=1` after building to test the release bundle. The [verification guide](docs/DEPLOYMENT.md#ci-and-local-parity) includes Firefox and WebKit commands. See the [project status](PROJECT_STATUS.md) for measured results.
 
 ## Development and AI assistance
 

@@ -1,8 +1,10 @@
 # Eventline demonstration and interview guide
 
+The [technical interview practice guide](TECHNICAL_INTERVIEW.md) includes a short introduction, a five-minute demo, and 55 implementation questions with source references.
+
 ## Demo walkthrough
 
-1. Start the disposable local app using the [README](../README.md). Check `/api/health` and confirm the three fixture events appear. Keep the development or Atlas database separate from demonstration data.
+1. Start the disposable local app using the [README](../README.md). Check `/api/health` and confirm the four fixture events appear. Keep the development or Atlas database separate from demonstration data.
 2. Show discovery on desktop and mobile. Select a category, show the price filters, then open an event. Explain that the API performs strict validation and returns a sorted page, with prices in integer paise.
 3. Register a disposable customer, book two tickets, and open **My bookings**. Observe the booking status, retained price, and seat deduction. Cancel the booking and verify that the seats become available again.
 4. Sign in with the disposable administrator fixture. Create an event, add seats, edit it, and soft-delete it when there are no confirmed bookings. Explain where the administrator role is enforced.
@@ -31,6 +33,18 @@ Pop-Location
 | How are errors kept safe? | Known parser and MongoDB failures are classified structurally. The API returns stable messages and reserves generic `500` responses for unexpected failures. The integration suite asserts response redaction, rollback, and recovery. |
 | What would you change for scale? | Verify multi-node behavior, share rate-limit state across instances, and measure real traffic before changing search or pagination. A full production review would also address immediate session revocation, monitoring, and the deployment-specific proxy policy. |
 
+## Evidence for a reviewer
+
+| Capability | Implementation and evidence |
+| --- | --- |
+| Discovery, filtering, and pagination | [Events integration tests](../backend/tests/events.integration.cjs), [browser journeys](../frontend/e2e/eventline.spec.js), and [index benchmark](../backend/scripts/benchmark-events.cjs) |
+| Booking, cancellation, and retry safety | [Architecture and data model](ARCHITECTURE.md), [concurrency tests](../backend/tests/concurrency.integration.cjs), and [idempotency tests](../backend/tests/idempotency.integration.cjs) |
+| Authentication and administrator writes | [API contract](../backend/openapi.json), [authorization tests](../backend/tests/authorization.integration.cjs), and [admin screenshot](screenshots/administration.webp) |
+| Responsive UI and accessibility | [Responsive tests](../frontend/e2e/responsive.spec.js), [mobile screenshot](screenshots/discovery-mobile.webp), and [verified scope](../PROJECT_STATUS.md) |
+| Reproducible verification and deployment setup | [CI workflow](../.github/workflows/ci.yml) and [deployment guide](DEPLOYMENT.md) |
+
+The original assessment requirements and AI-use policy are an unresolved submission blocker. Obtain both documents, map the actual requirements to evidence, and verify disclosure and submission rules before forwarding the repository.
+
 ## Submission checklist
 
 - [x] Verify clean lockfile installs and a frontend production build.
@@ -41,4 +55,4 @@ Pop-Location
 - [x] Review core UI flows at mobile, tablet, and desktop widths and document accessibility scope.
 - [ ] Confirm the original assessment requirements and AI-use policy. The supplied repository does not contain them.
 - [ ] Authorize and verify hosted CI, HTTPS deployment, and any Atlas rollout if the submission calls for them.
-- [ ] Extend native screen-reader and cross-browser verification if the submission requires those assurances.
+- [ ] Run native screen-reader and physical-device checks if the assessment requires them.

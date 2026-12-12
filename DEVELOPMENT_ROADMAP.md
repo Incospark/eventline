@@ -187,3 +187,17 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 - **Implementation** — Audit installation, build, tests, documentation, security, and usability. Prepare a demonstration flow, architecture walkthrough, likely interview questions and accurate answers, and a final submission checklist. Explain transactions, concurrency, idempotency, auth, database design, performance tradeoffs, and test isolation.
 - **Acceptance** — The demonstration is repeatable, the checklist accurately distinguishes completed and pending work, and claims are supported by implementation or recorded measurements.
 - **Verification** — Perform a final clean setup and verification pass, rehearse the demo and answers, and review the submission materials against the actual application and recorded results.
+
+## Post-implementation verification and refinement
+
+| Phase | Status and evidence |
+| --- | --- |
+| 35–36 Customer and administrator journeys | Locally verified with browser and backend integration tests, including rejected writes and restored inventory. |
+| 37 Responsive and accessibility | Locally verified at eight widths across Chromium, Firefox, and WebKit. Native screen readers and physical devices remain outside the verified scope. |
+| 38 Engineering and security | Review complete for the local environment. Runtime audits are clear. Moderate development advisories and deployment limits are recorded in the [engineering review](docs/ENGINEERING_REVIEW.md). |
+| 39 Product refinement | Updated discovery, accounts, and booking views with new catalog art and [demo screenshots](frontend/DESIGN.md#final-demo-screens). |
+| 40 GitHub preparation | Completed locally. Publication requires authorization. |
+| 41 CI | Local commands and workflow syntax verified. Hosted execution requires publication and authorization. |
+| 42 Deployment | Local production delivery verified. Hosting, HTTPS, and a dedicated Atlas rollout require authorization. [Deployment guide](docs/DEPLOYMENT.md) |
+| 43 Submission | Local evidence and checklist prepared. The assessment requirements and AI-use policy are required before submission. [Submission checklist](docs/INTERVIEW.md#submission-checklist) |
+| 44 Technical interview | Prepared timed introductions, a walkthrough, a demo, and 55 questions with implementation references. [Technical interview guide](docs/TECHNICAL_INTERVIEW.md) |
