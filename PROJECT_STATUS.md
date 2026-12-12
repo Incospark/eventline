@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **29 — End-to-end testing**. Steps 17.9.5.4–17.9.8 and Steps 18–28 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **30 — Deployment and CI/CD**. Steps 17.9.5.4–17.9.8 and Steps 18–29 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -221,4 +221,10 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - Added route titles, programmatic focus on client navigation, persistent live regions, distinct action names, larger navigation and filter targets, and stronger control and focus indicators. [W3C target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) · [W3C non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) · [W3C visible focus](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)
 - Chromium discovery reflow had no horizontal overflow at 320, 390, 820, 1,024, and 1,440 CSS pixels. Keyboard checks verified the skip link and route focus. Chromium's accessibility tree exposed distinct event links and page headings. Axe-core reported zero violations for the enabled WCAG A/AA rules across six scanned states covering discovery, authentication, booking, history, and administration. Native screen-reader and cross-browser checks remain outstanding. These results do not certify WCAG conformance.
-- Frontend `npm test` passed three cases, `npm run build` passed, and the core browser workflow smoke passed on isolated fixtures. Checkpoint subject is `fix: improve responsive layout and keyboard access (28)`. Next is Step 29.
+- Frontend `npm test` passed three cases, `npm run build` passed, and the core browser workflow smoke passed on isolated fixtures. Git checkpoint `4187966`. Next was Step 29.
+
+### Step 29 — End-to-end testing
+
+- Added a six-case Playwright suite, configuration, and isolated app launcher under `frontend/e2e` and `frontend/playwright.config.js`. It binds to loopback, refuses an existing web server, and starts a disposable MongoDB replica set through the backend test setup. Cases cover mobile discovery and filters, keyboard and motion behavior, registration, login, booking, cancellation, a lost booking response, expiry, admin CRUD, failed search, and automated accessibility checks. [Playwright local server configuration](https://playwright.dev/docs/test-webserver)
+- The first run caught an interceptor registration race on reload into a protected route. `AppContext.jsx` now installs the interceptor before child read effects; the original assertion remains in the browser suite. `npm run test:e2e -- --repeat-each=2` passed all 12 executions after the fix with Chromium. No real accounts or data were used.
+- Backend `npm test` passed all 368 cases, frontend `npm test` passed three cases, and `npm run build` passed. Generated Playwright traces and reports are ignored. Checkpoint subject is `test: cover customer and admin workflows in Playwright (29)`. Next is Step 30.

@@ -158,7 +158,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 29 — End-to-end testing
 
-- **Status and dependency** — Pending. Requires stable frontend workflows and accessibility work through Step 28.
+- **Status and dependency** — Complete. All six browser cases passed twice, followed by a passing backend regression and frontend build.
 - **Objective** — Verify the integrated product in a browser with isolated data.
 - **Implementation** — Choose a justified browser test framework and automate registration, login, discovery, filtering, event details, booking, cancellation, and admin workflows. Include key failure states and responsive cases.
 - **Acceptance** — Tests start with reproducible isolated data, exercise real frontend-to-backend behavior, and pass under the documented command without arbitrary waits.

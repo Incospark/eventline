@@ -21,7 +21,7 @@ export function AppProvider({ children }) {
     return () => setAccessToken(null);
   }, [session]);
 
-  useEffect(() => onInvalidSession(() => {
+  useLayoutEffect(() => onInvalidSession(() => {
     setSession(null);
     setActiveNotice({ message: 'Your session expired. Sign in again.', tone: 'error' });
   }), [setSession]);
