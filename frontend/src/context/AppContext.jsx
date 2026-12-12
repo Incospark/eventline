@@ -6,7 +6,8 @@ const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
   const [session, setSessionState] = useState(() => restoreSession());
-  const [notice, setNotice] = useState('');
+  const [notice, setActiveNotice] = useState(null);
+  const setNotice = useCallback((message) => setActiveNotice({ message, tone: 'success' }), []);
 
   const setSession = useCallback((nextSession) => {
     setAccessToken(nextSession?.token);
@@ -22,7 +23,7 @@ export function AppProvider({ children }) {
 
   useEffect(() => onInvalidSession(() => {
     setSession(null);
-    setNotice('Your session expired. Sign in again.');
+    setActiveNotice({ message: 'Your session expired. Sign in again.', tone: 'error' });
   }), [setSession]);
 
   useEffect(() => {
@@ -30,17 +31,17 @@ export function AppProvider({ children }) {
     const delay = tokenExpiresAt(session.token) - Date.now();
     const timeout = setTimeout(() => {
       setSession(null);
-      setNotice('Your session expired. Sign in again.');
+      setActiveNotice({ message: 'Your session expired. Sign in again.', tone: 'error' });
     }, Math.max(0, delay));
     return () => clearTimeout(timeout);
   }, [session, setSession]);
 
   const call = useCallback(async (run) => {
     try {
-      setNotice('');
+      setActiveNotice(null);
       return await run();
     } catch (error) {
-      setNotice(apiMessage(error));
+      setActiveNotice({ message: apiMessage(error), tone: 'error' });
       return null;
     }
   }, []);

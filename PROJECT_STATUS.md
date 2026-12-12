@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **27 — Advanced animations and micro-interactions**. Steps 17.9.5.4–17.9.8 and Steps 18–26 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **28 — Responsive design and accessibility**. Steps 17.9.5.4–17.9.8 and Steps 18–27 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -209,4 +209,10 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 - Rebuilt the presentation of discovery, event details and ticket checkout, authentication, booking history, and event administration using a local Manrope font, a shared color and spacing system, and original Eventline branding. Added a shared event card, functional category chips, and a compact advanced filter panel. The existing API and workflows are preserved.
 - Four original ImageGen assets were encoded as WebP for the application. The sources, workspace paths, and prompts are recorded in [frontend/DESIGN.md](frontend/DESIGN.md).
 - Frontend `npm test` passed three cases and `npm run build` passed. Isolated Chromium smoke checks exercised category filtering, customer flows, a lost-response booking retry, session restoration, and admin workflows. Rendered discovery at 390, 820, and 1,440 pixels and reviewed screenshots of discovery, detail, authentication, bookings, and administration. Testing used disposable fixtures. Formal accessibility and browser suites follow.
-- Checkpoint subject is `feat: redesign the Eventline user experience (26)`. Next is Step 27.
+- Git checkpoint `b44717e`. Next was Step 27.
+
+### Step 27 — Advanced animations and micro-interactions
+
+- Added short navigation and notice transitions, hover feedback for pointer devices, and discovery skeletons. Success and error notices have distinct visual and live-region treatment. The route, notice, and skeleton motion is limited to the browser's `no-preference` setting.
+- Chromium verified a delayed discovery response with three visible loading placeholders, working keyboard navigation, and the intended animation names. The same flow with reduced motion reported `none` for route and skeleton animation. Chromium DevTools performance metrics were available during the interaction. These checks do not establish device-wide frame timing.
+- Frontend `npm test` passed all three cases, `npm run build` passed, and the isolated browser workflow smoke passed. The motion checks were browser smoke checks and add no permanent test files at this checkpoint. Checkpoint subject is `feat: add purposeful reduced-motion-aware feedback (27)`. Next is Step 28.

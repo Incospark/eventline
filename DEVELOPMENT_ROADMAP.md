@@ -140,7 +140,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 27 — Advanced animations and micro-interactions
 
-- **Status and dependency** — Pending. Requires the visual system established in Step 26.
+- **Status and dependency** — Complete. Browser checks verified delayed loading, keyboard interaction, default motion, and reduced-motion behavior.
 - **Objective** — Use motion to clarify state changes and feedback.
 - **Implementation** — Design purposeful transitions, loading skeletons, booking feedback, confirmation states, and navigation, card, or dialog interactions where appropriate. Provide reduced-motion behavior and review responsiveness during transitions.
 - **Acceptance** — Motion communicates useful state, remains smooth in representative flows, and respects reduced-motion preferences. Interaction and focus remain usable during transitions.

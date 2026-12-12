@@ -86,7 +86,7 @@ export default function EventsPage() {
           </details>
         </form>
 
-        {loading && <PageLoading>Loading events…</PageLoading>}
+        {loading && <PageLoading cards>Loading events…</PageLoading>}
         {error && <RetryMessage error={error} retry={refresh} />}
         {data?.items.length === 0 && <div className="state-panel"><h3>No events match your search</h3><p>Try another category or adjust your filters.</p></div>}
         {data?.items.length > 0 && <div className="event-grid">{data.items.map((event) => <EventCard key={event._id} event={event} />)}</div>}

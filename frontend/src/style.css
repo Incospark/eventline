@@ -145,6 +145,39 @@ input::placeholder { color: #596861; }
 .state-panel p { color: var(--muted); }
 .state-panel .button { margin-top: .7rem; }
 .app-notice { margin-bottom: 1rem; padding: .9rem 1.1rem; border-radius: .7rem; border: 1px solid #adceae; background: #edf6e6; color: #173522; font-weight: 750; }
+.app-notice.error { border-color: #d9afa9; background: #faefeb; color: #772b22; }
+.loading-state > p { color: var(--muted); margin-bottom: .8rem; font-size: .88rem; }
+.skeleton-card { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); overflow: hidden; padding-bottom: 1.5rem; }
+.skeleton-card div, .skeleton-card span { background: #e6ebe3; }
+.skeleton-card div { aspect-ratio: 1.75; }
+.skeleton-card span { display: block; width: 65%; height: .86rem; border-radius: 1rem; margin: 1.15rem 1rem 0; }
+.skeleton-card span:last-child { width: 36%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .button, .chip { transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
+  .route-content { animation: route-reveal 220ms ease-out both; }
+  .app-notice { animation: notice-reveal 160ms ease-out both; }
+  .event-card { transition: box-shadow 190ms ease, transform 190ms ease; }
+  .skeleton-card div, .skeleton-card span { animation: loading-pulse 1.5s ease-in-out infinite alternate; }
+
+  @media (hover: hover) {
+    .event-card:hover { transform: translateY(-3px); box-shadow: var(--panel-shadow); }
+  }
+}
+
+@keyframes route-reveal {
+  from { opacity: .65; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes notice-reveal {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+@keyframes loading-pulse {
+  from { opacity: .62; }
+  to { opacity: 1; }
+}
 
 .back-link { display: inline-block; margin-bottom: 1rem; font-size: .88rem; font-weight: 800; color: var(--muted); text-decoration: underline; text-underline-offset: .18em; }
 .detail-media { border-radius: var(--radius); height: clamp(14rem, 33vw, 27rem); }
