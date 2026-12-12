@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **17.9.8 — Final backend testing regression**. Steps 17.9.5.4–17.9.7 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **18 — Advanced concurrency and race-condition testing**. Steps 17.9.5.4–17.9.8 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -136,4 +136,10 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - Added `npm run test:coverage:gate` in `backend/package.json`. The native runner enforces at least 99% line and 95% branch coverage for `src/app.js` through the complete integration suite.
 - The gate passed with 284 tests, 99.77% application line coverage, and 98.82% branch coverage. A health-only run against the same gate passed its 12 tests and correctly exited 1 for insufficient line and branch coverage (33.52% and 53.85%). No changes to tests or production behavior were necessary for the gate.
-- Checkpoint subject is `test: enforce application coverage thresholds (17.9.7)`. Next is 17.9.8.
+- Git checkpoint `7ff10f4`. Next was 17.9.8.
+
+### Step 17.9.8 — Final backend testing regression
+
+- Ran `npm test`, `npm run test:coverage`, and `npm run test:coverage:gate` on Node.js 24.13.1 with isolated MongoDB 8.3.16. All three exited 0. The regression and reporting commands each passed 55 unit and 284 integration cases. The application gate passed all 284 integration cases. All runs had zero failures, skips, and cancellations.
+- The application gate measured 99.77% line coverage and 98.82% branch coverage. The production report's entry-point limits are documented above. This checkpoint records verification only and adds no new tests or application changes.
+- Checkpoint subject is `docs: record verified backend coverage pipeline (17.9.8)`. Next is Step 18.

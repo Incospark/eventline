@@ -56,7 +56,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 17.9.8 — Final backend testing regression
 
-- **Status and dependency** — Pending. Requires 17.9.7.
+- **Status and dependency** — Complete. Full regression, production reporting, and the application coverage gate all passed.
 - **Objective** — Establish the tested backend checkpoint for concurrency work.
 - **Implementation** — Run the full testing and coverage pipeline using the documented environment. Resolve regressions and record actual results and exclusions.
 - **Acceptance** — Unit, integration, and coverage checks pass under the defined gate. The status record includes commands, totals, scope, and any execution limits.
