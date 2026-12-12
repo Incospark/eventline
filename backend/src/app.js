@@ -9,6 +9,8 @@ const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const { STATUS_CODES } = require('node:http');
 const { createHash } = require('node:crypto');
+const swaggerUi = require('swagger-ui-express');
+const openapi = require('../openapi.json');
 
 const { User, Event, Booking } = require('./models');
 
@@ -912,6 +914,12 @@ app.post(
 // ============================================================
 // 22. ROUTE NOT FOUND HANDLER
 // ============================================================
+
+app.get('/api/openapi.json', (_req, res) => res.json(openapi));
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi, {
+  customSiteTitle: 'Eventline API documentation',
+  swaggerOptions: { validatorUrl: null, persistAuthorization: false },
+}));
 
 app.use((req, res) => {
   res.status(404).json({

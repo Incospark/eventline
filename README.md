@@ -28,6 +28,8 @@ npm run dev
 Open http://localhost:5173. API: http://localhost:5000/api. Frontend can override API via VITE_API_URL. Prices in API are integer paise; UI displays rupees. Login state is in memory and resets on reload.
 
 ## API
+
+With the local backend running, open [Swagger UI](http://localhost:5000/api/docs/) or retrieve the [OpenAPI document](http://localhost:5000/api/openapi.json). Use only disposable accounts and an isolated replica set when trying write operations. The [versioned specification](backend/openapi.json) can also be read offline.
 - GET /api/health returns `200` when the database is connected and `503` otherwise.
 - POST /api/auth/register, /login (under /api/auth)
 - GET /api/events, /api/events/search, /api/events/:id

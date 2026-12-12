@@ -106,7 +106,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 23 — Swagger/OpenAPI documentation
 
-- **Status and dependency** — Pending. Requires the verified API contracts and query behavior from Steps 21 and 22.
+- **Status and dependency** — Complete. Validated all 13 application operations against OpenAPI and verified Swagger UI assets and representative local API responses.
 - **Objective** — Provide complete, accurate API documentation with interactive exploration where appropriate.
 - **Implementation** — Describe access and Bearer authentication, request and response schemas, pagination, status codes, error envelopes, booking and cancellation behavior, and admin operations. Use synthetic examples.
 - **Acceptance** — Every supported endpoint has an accurate specification. Examples and responses match the implementation, and any interactive docs can be exercised safely in a local test environment.

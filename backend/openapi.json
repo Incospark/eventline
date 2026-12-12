@@ -1,0 +1,279 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Eventline API",
+    "version": "1.0.0",
+    "description": "Event discovery, inventory-backed ticket reservations, and event administration. Currency values use integer paise. Dates use UTC when no explicit offset is supplied. Errors use a JSON object with a message."
+  },
+  "servers": [{ "url": "/api" }],
+  "tags": [
+    { "name": "Health" }, { "name": "Authentication" }, { "name": "Events" },
+    { "name": "Bookings" }, { "name": "Administration" }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth", "tags": ["Health"], "summary": "Check API database readiness",
+        "responses": {
+          "200": { "description": "Database connected", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } } },
+          "503": { "description": "Database unavailable", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } } }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "register", "tags": ["Authentication"], "summary": "Register a customer",
+        "description": "Creates a regular user. A successful response includes an eight-hour HS256 Bearer token.",
+        "requestBody": { "$ref": "#/components/requestBodies/Register" },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Session" },
+          "400": { "$ref": "#/components/responses/Invalid" }, "409": { "$ref": "#/components/responses/Conflict" },
+          "413": { "$ref": "#/components/responses/TooLarge" }, "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+          "429": { "$ref": "#/components/responses/RateLimited" }, "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "login", "tags": ["Authentication"], "summary": "Start a user session",
+        "requestBody": { "$ref": "#/components/requestBodies/Login" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Session" },
+          "400": { "$ref": "#/components/responses/Invalid" }, "401": { "$ref": "#/components/responses/Unauthorized" },
+          "413": { "$ref": "#/components/responses/TooLarge" }, "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+          "429": { "$ref": "#/components/responses/RateLimited" }, "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      }
+    },
+    "/events": {
+      "get": {
+        "operationId": "listEvents", "tags": ["Events"], "summary": "List upcoming events",
+        "description": "Returns non-deleted events ordered by date and then identifier. Repeated or unrecognized query parameters and reversed ranges return 400.",
+        "parameters": [
+          { "$ref": "#/components/parameters/Name" }, { "$ref": "#/components/parameters/Venue" },
+          { "$ref": "#/components/parameters/Category" }, { "$ref": "#/components/parameters/From" },
+          { "$ref": "#/components/parameters/To" }, { "$ref": "#/components/parameters/MinPrice" },
+          { "$ref": "#/components/parameters/MaxPrice" }, { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/Limit" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/EventPage" }, "400": { "$ref": "#/components/responses/Invalid" },
+          "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      },
+      "post": {
+        "operationId": "createEvent", "tags": ["Administration"], "summary": "Create an event as an administrator",
+        "description": "The date must be in the future. Every seat starts available. Event codes are normalized to uppercase and must be unique.",
+        "security": [{ "BearerToken": [] }], "requestBody": { "$ref": "#/components/requestBodies/Event" },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Event" }, "400": { "$ref": "#/components/responses/Invalid" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }, "413": { "$ref": "#/components/responses/TooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMedia" }, "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      }
+    },
+    "/events/search": {
+      "get": {
+        "operationId": "searchEvents", "tags": ["Events"], "summary": "Search upcoming events",
+        "description": "Uses the same filters, ordering, validation, and pagination as the event list.",
+        "parameters": [
+          { "$ref": "#/components/parameters/Name" }, { "$ref": "#/components/parameters/Venue" },
+          { "$ref": "#/components/parameters/Category" }, { "$ref": "#/components/parameters/From" },
+          { "$ref": "#/components/parameters/To" }, { "$ref": "#/components/parameters/MinPrice" },
+          { "$ref": "#/components/parameters/MaxPrice" }, { "$ref": "#/components/parameters/Page" },
+          { "$ref": "#/components/parameters/Limit" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/EventPage" }, "400": { "$ref": "#/components/responses/Invalid" },
+          "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      }
+    },
+    "/events/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "get": {
+        "operationId": "getEvent", "tags": ["Events"], "summary": "Get a non-deleted event",
+        "description": "Past events can be read by identifier.",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Event" }, "400": { "$ref": "#/components/responses/Invalid" },
+          "404": { "$ref": "#/components/responses/NotFound" }, "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      },
+      "put": {
+        "operationId": "updateEvent", "tags": ["Administration"], "summary": "Update an event as an administrator",
+        "description": "A confirmed reservation prevents date changes and capacity reductions below the booked seat count.",
+        "security": [{ "BearerToken": [] }], "requestBody": { "$ref": "#/components/requestBodies/Event" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Event" }, "400": { "$ref": "#/components/responses/Invalid" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }, "409": { "$ref": "#/components/responses/Conflict" },
+          "413": { "$ref": "#/components/responses/TooLarge" }, "415": { "$ref": "#/components/responses/UnsupportedMedia" },
+          "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteEvent", "tags": ["Administration"], "summary": "Soft-delete an event as an administrator",
+        "description": "Only events with no confirmed seats can be deleted. Booking history is retained.",
+        "security": [{ "BearerToken": [] }],
+        "responses": {
+          "204": { "description": "Event soft-deleted" }, "400": { "$ref": "#/components/responses/Invalid" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }, "409": { "$ref": "#/components/responses/Conflict" },
+          "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      }
+    },
+    "/events/{id}/add-seats": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "addSeats", "tags": ["Administration"], "summary": "Increase event capacity as an administrator",
+        "description": "Raises total and available seats together. Missing or deleted events and capacity exceeding one million seats return 409.",
+        "security": [{ "BearerToken": [] }],
+        "requestBody": { "$ref": "#/components/requestBodies/Seats" },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Event" }, "400": { "$ref": "#/components/responses/Invalid" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }, "413": { "$ref": "#/components/responses/TooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMedia" }, "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      }
+    },
+    "/events/{id}/book": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "bookTickets", "tags": ["Bookings"], "summary": "Reserve one or more tickets",
+        "description": "The booking and seat deduction commit together. Ownership and price come from the server. A key is scoped to the authenticated user and binds the event and quantity. Reuse the same key on retry. An identical replay returns the current booking even if the event later sells out or the booking is cancelled. A changed request with the same key returns 409. Failed transactions leave the key available for retry.",
+        "security": [{ "BearerToken": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
+        "requestBody": { "$ref": "#/components/requestBodies/Tickets" },
+        "responses": {
+          "200": { "description": "Existing booking returned on replay", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Booking" } } } },
+          "201": { "description": "New booking confirmed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Booking" } } } },
+          "400": { "$ref": "#/components/responses/Invalid" }, "401": { "$ref": "#/components/responses/Unauthorized" },
+          "409": { "$ref": "#/components/responses/Conflict" }, "413": { "$ref": "#/components/responses/TooLarge" },
+          "415": { "$ref": "#/components/responses/UnsupportedMedia" }, "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      }
+    },
+    "/bookings/me": {
+      "get": {
+        "operationId": "listMyBookings", "tags": ["Bookings"], "summary": "List the caller's booking history",
+        "description": "Returns newest bookings first with the related event details and original prices.",
+        "security": [{ "BearerToken": [] }],
+        "responses": {
+          "200": { "description": "Booking history", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/BookingHistoryItem" } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }, "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      }
+    },
+    "/bookings/{id}/cancel": {
+      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "post": {
+        "operationId": "cancelBooking", "tags": ["Bookings"], "summary": "Cancel the caller's confirmed booking",
+        "description": "Cancels and restores seats atomically before the event begins. Repeated cancellation, another user's booking, and an unavailable event return 409.",
+        "security": [{ "BearerToken": [] }],
+        "responses": {
+          "200": { "description": "Booking cancelled", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Booking" } } } },
+          "400": { "$ref": "#/components/responses/Invalid" }, "401": { "$ref": "#/components/responses/Unauthorized" },
+          "409": { "$ref": "#/components/responses/Conflict" }, "500": { "$ref": "#/components/responses/Unexpected" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "BearerToken": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } },
+    "parameters": {
+      "Id": { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/ObjectId" } },
+      "Name": { "name": "name", "in": "query", "description": "Case-insensitive literal matching", "schema": { "$ref": "#/components/schemas/Text" } },
+      "Venue": { "name": "venue", "in": "query", "description": "Case-insensitive literal matching", "schema": { "$ref": "#/components/schemas/Text" } },
+      "Category": { "name": "category", "in": "query", "description": "Exact category match", "schema": { "$ref": "#/components/schemas/Text" } },
+      "From": { "name": "from", "in": "query", "description": "Inclusive start. A date alone starts at UTC midnight.", "schema": { "$ref": "#/components/schemas/DateInput" } },
+      "To": { "name": "to", "in": "query", "description": "Inclusive end. A date alone includes the entire UTC day.", "schema": { "$ref": "#/components/schemas/DateInput" } },
+      "MinPrice": { "name": "minPrice", "in": "query", "schema": { "$ref": "#/components/schemas/EventPrice" } },
+      "MaxPrice": { "name": "maxPrice", "in": "query", "schema": { "$ref": "#/components/schemas/EventPrice" } },
+      "Page": { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 10000, "default": 1 } },
+      "Limit": { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } },
+      "IdempotencyKey": { "name": "Idempotency-Key", "in": "header", "schema": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$" }, "example": "demo-booking-attempt-1" }
+    },
+    "requestBodies": {
+      "Register": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Register" } } } },
+      "Login": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Login" } } } },
+      "Event": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EventInput" } } } },
+      "Seats": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["seats"], "properties": { "seats": { "$ref": "#/components/schemas/Quantity" } } } } } },
+      "Tickets": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["tickets"], "properties": { "tickets": { "$ref": "#/components/schemas/Quantity" } } } } } }
+    },
+    "responses": {
+      "Session": { "description": "Authenticated session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Session" } } } },
+      "Event": { "description": "Event record", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Event" } } } },
+      "EventPage": { "description": "One page and total match count", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EventPage" } } } },
+      "Invalid": { "description": "Malformed JSON, invalid input, or invalid identifier", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Unauthorized": { "description": "Invalid credentials or a missing or invalid Bearer token", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Forbidden": { "description": "Administrator role required", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotFound": { "description": "Event or route not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Conflict": { "description": "Duplicate value, conflicting reservation state, unavailable inventory, or idempotency conflict", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "TooLarge": { "description": "JSON request body exceeds 32 KB", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "message": "Request body exceeds the allowed size" } } } },
+      "UnsupportedMedia": { "description": "Unsupported request content type or encoding", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "RateLimited": { "description": "Too many authentication attempts", "headers": { "Retry-After": { "schema": { "type": "integer" }, "description": "Seconds until the quota resets" } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Unexpected": { "description": "Unexpected server error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "message": "Internal server error" } } } }
+    },
+    "schemas": {
+      "ObjectId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$", "example": "605cbdab32935631711cc001" },
+      "Text": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "DateInput": { "type": "string", "description": "ISO date or timestamp. Timezone-free timestamps use UTC.", "example": "2099-04-14T19:30:00Z" },
+      "Category": { "type": "string", "enum": ["Concert", "Conference", "Sports", "Theatre", "Other"] },
+      "EventPrice": { "type": "integer", "minimum": 0, "maximum": 100000000, "description": "Price in paise", "example": 199900 },
+      "Quantity": { "type": "integer", "minimum": 1, "maximum": 1000000, "example": 2 },
+      "Error": { "type": "object", "required": ["message"], "properties": { "message": { "type": "string" } } },
+      "Health": { "type": "object", "required": ["status", "message", "database"], "properties": {
+        "status": { "type": "string", "enum": ["success", "unavailable"] }, "message": { "type": "string" },
+        "database": { "type": "string", "enum": ["connected", "disconnected"] }
+      } },
+      "Register": { "type": "object", "required": ["name", "email", "password"], "properties": {
+        "name": { "$ref": "#/components/schemas/Text" }, "email": { "type": "string", "format": "email", "example": "demo@example.test" },
+        "password": { "type": "string", "format": "password", "minLength": 8, "description": "At most 72 UTF-8 bytes" }
+      } },
+      "Login": { "type": "object", "required": ["email", "password"], "properties": {
+        "email": { "type": "string", "format": "email", "example": "demo@example.test" },
+        "password": { "type": "string", "format": "password" }
+      } },
+      "Session": { "type": "object", "required": ["token", "user"], "properties": {
+        "token": { "type": "string" }, "user": {
+          "type": "object", "required": ["id", "name", "email", "role"], "properties": {
+            "id": { "$ref": "#/components/schemas/ObjectId" }, "name": { "type": "string" }, "email": { "type": "string" },
+            "role": { "type": "string", "enum": ["user", "admin"] }
+          }
+        }
+      } },
+      "EventInput": { "type": "object", "required": ["code", "name", "venue", "category", "date", "price", "totalSeats"], "properties": {
+        "code": { "$ref": "#/components/schemas/Text" }, "name": { "$ref": "#/components/schemas/Text" },
+        "venue": { "$ref": "#/components/schemas/Text" }, "category": { "$ref": "#/components/schemas/Category" },
+        "date": { "$ref": "#/components/schemas/DateInput" }, "price": { "$ref": "#/components/schemas/EventPrice" },
+        "totalSeats": { "$ref": "#/components/schemas/Quantity" }
+      } },
+      "Event": { "allOf": [{ "$ref": "#/components/schemas/EventInput" }, {
+        "type": "object", "required": ["_id", "availableSeats", "deleted", "createdAt", "updatedAt"], "properties": {
+          "_id": { "$ref": "#/components/schemas/ObjectId" }, "availableSeats": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+          "deleted": { "type": "boolean" }, "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }] },
+      "EventPage": { "type": "object", "required": ["items", "total", "page", "limit"], "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/components/schemas/Event" } },
+        "total": { "type": "integer", "minimum": 0 }, "page": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+      } },
+      "BookingData": { "type": "object", "required": ["_id", "user", "tickets", "ticketPrice", "totalPrice", "status", "createdAt", "updatedAt"], "properties": {
+        "_id": { "$ref": "#/components/schemas/ObjectId" }, "user": { "$ref": "#/components/schemas/ObjectId" },
+        "tickets": { "$ref": "#/components/schemas/Quantity" }, "ticketPrice": { "$ref": "#/components/schemas/EventPrice" },
+        "totalPrice": { "type": "integer", "minimum": 0, "description": "Original total in paise" },
+        "status": { "type": "string", "enum": ["confirmed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }, "updatedAt": { "type": "string", "format": "date-time" }
+      } },
+      "Booking": { "allOf": [{ "$ref": "#/components/schemas/BookingData" }, { "type": "object", "required": ["event"], "properties": { "event": { "$ref": "#/components/schemas/ObjectId" } } }] },
+      "BookingHistoryItem": { "allOf": [{ "$ref": "#/components/schemas/BookingData" }, { "type": "object", "required": ["event"], "properties": {
+        "event": { "anyOf": [{ "$ref": "#/components/schemas/Event" }, { "type": "object", "nullable": true, "enum": [null] }] }
+      } }] }
+    }
+  }
+}

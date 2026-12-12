@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **23 — Swagger/OpenAPI documentation**. Steps 17.9.5.4–17.9.8 and Steps 18–22 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **24 — Advanced frontend architecture**. Steps 17.9.5.4–17.9.8 and Steps 18–23 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -43,7 +43,7 @@ The next engineering step is **23 — Swagger/OpenAPI documentation**. Steps 17.
 
 ## Test baseline and evidence
 
-The current full **364-case** backend regression passed at Step 21. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
+The current full **368-case** backend regression passed at Step 23. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
 
 | Test file under `backend/tests/` | Cases |
 | --- | ---: |
@@ -55,6 +55,7 @@ The current full **364-case** backend regression passed at Step 21. The handover
 | `concurrency.integration.cjs` | 7 |
 | `idempotency.integration.cjs` | 10 |
 | `security.integration.cjs` | 5 |
+| `openapi.integration.cjs` | 4 |
 | `authorization.integration.cjs` | 47 |
 | `validation.integration.cjs` | 61 |
 | `health.integration.cjs` | 12 |
@@ -182,4 +183,11 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 - Added `_id` to the category event index after comparing the original index and its candidate with `npm run benchmark:events`. The reproducible script at `backend/scripts/benchmark-events.cjs` compares ordered pages on the same 6,000-event dataset. It verifies identical returned IDs and ordering and reports MongoDB `executionStats`. The API query shape and projections are unchanged.
 - The first category page examined 995 keys and documents with the original index and 20 with the ordered index. Offset 180 changed from 995 keys and documents to 200 keys and 20 documents. The ordered plans avoided a blocking sort. Both benchmark runs produced those counts on isolated MongoDB 8.3.16. The measured case-insensitive name search still examined 4,088 documents to return 20 results. Deep offset pagination still advances through index keys.
 - Reviewed list projections and booking transaction work. Event responses retain their existing document fields. Booking transactions use the inventory update and booking write, with an indexed lookup for keyed requests. The measurements describe query-plan work on this dataset. Request latency, transaction latency, production behavior, and alternate search infrastructure were outside these measurements. Existing Atlas indexes were untouched.
-- Ran the database, events, bookings, concurrency, and idempotency tests with the native runner. All 118 passed with zero failures, skips, or cancellations. The benchmark additionally asserts that the index preserves page data and order. Checkpoint subject is `perf: align the category index with event sorting (22)`. Next is Step 23.
+- Ran the database, events, bookings, concurrency, and idempotency tests with the native runner. All 118 passed with zero failures, skips, or cancellations. The benchmark additionally asserts that the index preserves page data and order. Git checkpoint `1a56ac2`. Next was Step 23.
+
+### Step 23 — Swagger/OpenAPI documentation
+
+- Added the OpenAPI 3.0 specification at `backend/openapi.json` for all 13 application operations and documented request and response schemas, authentication, error statuses, filtering, pagination, and the booking lifecycle. The app serves the spec at `/api/openapi.json` and locally hosted Swagger UI at `/api/docs/`. The UI uses neither persistent authorization nor a remote validator. [OpenAPI specification](https://spec.openapis.org/oas/v3.0.4.html) · [Swagger UI Express](https://github.com/scottie1984/swagger-ui-express)
+- Added four contract tests in `backend/tests/openapi.integration.cjs`. They validate the schema with external references disabled, compare it to the registered Express operations, verify the documentation HTML and configuration, and check representative API responses on an isolated replica set. The targeted run passed all four. `npm test` passed 56 unit and 312 integration cases without failures, skips, or cancellations.
+- `npm run test:coverage:gate` passed with 99.58% application line coverage and 99.05% branch coverage. The backend production audit reported zero findings after adding `swagger-ui-express`, and the development audit retained the previously documented 18 moderate entries after adding `@apidevtools/swagger-parser`. The docs were tested over HTTP locally.
+- Checkpoint subject is `docs: publish and verify the Eventline OpenAPI contract (23)`. Next is Step 24.
