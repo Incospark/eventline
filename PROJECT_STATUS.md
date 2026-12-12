@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **17.9.5.6 — Error response verification**. Steps 17.9.5.4 and 17.9.5.5 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **17.9.5.7 — Complete regression testing**. Steps 17.9.5.4–17.9.5.6 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -55,7 +55,7 @@ At the end of Step 17.9.5.4 the full **290-case** baseline passed. The handover 
 | `authorization.integration.cjs` | 47 |
 | `validation.integration.cjs` | 59 |
 | `health.integration.cjs` | 12 |
-| `errors.integration.cjs` | 30 |
+| `errors.integration.cjs` | 32 |
 
 Jest runs the unit tests. The Node.js test runner and Supertest exercise the exported Express app. `backend/tests/setup.js` creates a single-node WiredTiger replica set and scopes database cleanup to the connected local `eventline_test` database. Backend commands include `npm run test:unit`, `npm run test:integration`, `npm test`, and `npm run test:coverage`. Run them from `backend` when implementation is authorized.
 
@@ -101,4 +101,10 @@ These measurements precede the latest additions and come from the handover. The 
 
 - Added 47 tests in `backend/tests/rules.test.js` for integer and decimal-query boundaries, invalid numeric representations, text normalization and length, leap-year and calendar rules, invalid time components, timezone offsets, and propagation of the public message and status. The previous eight cases were retained.
 - `npm run test:unit` passed all 55 tests on Node.js 24.13.1, with zero failures or skips. The backend suite now contains 337 cases. The isolated integration regression is tracked separately. No coverage or performance changes were evaluated in this milestone.
-- Checkpoint subject is `test: expand validation unit coverage (17.9.5.5)`. Next is 17.9.5.6.
+- Git checkpoint `b47b8f6`. Next was 17.9.5.6.
+
+### Step 17.9.5.6 — Error response verification
+
+- Added two cases in `backend/tests/errors.integration.cjs` for non-identifier cast errors and for unexpected errors carrying a client status. The latter verifies both the generic response and the redacted server log. Reviewed existing assertions for auth, duplicate records, conflicts, rollback, and recovery.
+- `node --test --test-concurrency=1 tests/errors.integration.cjs tests/validation.integration.cjs tests/bookings.integration.cjs` passed all 137 tests with zero failures, skips, or cancellations on Node.js 24.13.1 with isolated replica sets. No performance changes were made.
+- Checkpoint subject is `test: verify API error contracts and rollback (17.9.5.6)`. Next is 17.9.5.7.

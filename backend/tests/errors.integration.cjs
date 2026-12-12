@@ -371,6 +371,18 @@ describe('Database Error Sanitization', () => {
     assertNoSensitiveInformation(response);
   });
 
+  test('uses the model validation message for other Mongoose casting errors', async (t) => {
+    const failure = new mongoose.Error.CastError('Number', 'synthetic invalid price', 'price');
+    t.mock.method(Event, 'find', () => {
+      throw failure;
+    });
+
+    const response = await request(app).get('/api/events');
+
+    assertErrorResponse(response, 400);
+    assert.deepEqual(response.body, { message: 'Invalid data' });
+  });
+
   test('returns HTTP 400 for invalid model fields', async () => {
     const response = await createEvent({
       category: 'InvalidCategory',
@@ -429,6 +441,26 @@ describe('Database Error Sanitization', () => {
 // ============================================================
 
 describe('Unexpected Server Error Handling', () => {
+  test('keeps unexpected library errors private even when they carry a client status', async (t) => {
+    const failure = Object.assign(new Error('Private diagnostic for a synthetic database failure'), {
+      name: 'SyntheticDiagnostic',
+      code: 'SYNTHETIC_PRIVATE_CODE',
+      status: 409,
+    });
+    t.mock.method(Event, 'find', () => {
+      throw failure;
+    });
+    const errorLog = t.mock.method(console, 'error', () => {});
+
+    const response = await request(app).get('/api/events');
+
+    assertErrorResponse(response, 500);
+    assert.deepEqual(response.body, { message: 'Internal server error' });
+    assert.deepEqual(errorLog.mock.calls.map(({ arguments: args }) => args), [
+      ['[Eventline API] Unexpected request error'],
+    ]);
+  });
+
   test('returns HTTP 500 when an event query fails unexpectedly', async () => {
     const original = Event.find;
 

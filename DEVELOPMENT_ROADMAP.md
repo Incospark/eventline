@@ -24,7 +24,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 17.9.5.6 — Error response verification
 
-- **Status and dependency** — Pending. Requires 17.9.5.4 and 17.9.5.5.
+- **Status and dependency** — Complete. All 137 targeted error, validation, and booking cases passed on isolated replica sets.
 - **Objective** — Verify safe response contracts and intact database state after failures.
 - **Implementation** — Review the status codes and JSON envelopes for parser errors, validation, auth, duplicates, conflicts, and unexpected failures. Check error-path writes, rollback, and recovery on an isolated replica set.
 - **Acceptance** — The error suite confirms appropriate messages without sensitive values, and failed requests preserve persisted data and booking inventory as expected.
