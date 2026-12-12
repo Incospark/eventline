@@ -74,7 +74,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 19 — Idempotency and duplicate booking prevention
 
-- **Status and dependency** — Pending. Builds on Step 18 and the existing transaction behavior.
+- **Status and dependency** — Complete. Ten isolated API tests, 356 regression cases, the coverage gate, and the frontend build passed. Browser verification is tracked in Step 29.
 - **Objective** — Make retries safe and prevent accidental duplicate bookings across concurrent requests.
 - **Implementation** — Define the idempotency key and its authenticated-user scope, request fingerprint, unique database constraint, and transaction behavior. Define responses for replay, changed payload, and concurrent reuse. Prevent duplicate submits in the frontend as an additional guard.
 - **Acceptance** — Identical retries reserve inventory once and return the documented result. Conflicting reuse has a defined response, user scopes remain isolated, and existing records and callers retain documented compatibility.

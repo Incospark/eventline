@@ -284,6 +284,18 @@ const bookingSchema = new Schema(
       },
     },
 
+    idempotencyKey: {
+      type: String,
+      select: false,
+      immutable: true,
+    },
+
+    requestFingerprint: {
+      type: String,
+      select: false,
+      immutable: true,
+    },
+
     // Booking confirmation status.
 
     status: {
@@ -297,6 +309,13 @@ const bookingSchema = new Schema(
 
   {
     timestamps: true,
+    toJSON: {
+      transform(_booking, json) {
+        delete json.idempotencyKey;
+        delete json.requestFingerprint;
+        return json;
+      },
+    },
   }
 );
 
@@ -317,6 +336,11 @@ bookingSchema.index({
   event: 1,
   status: 1,
 });
+
+bookingSchema.index(
+  { user: 1, idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } }
+);
 
 // ============================================================
 // 7. CREATE MONGOOSE MODELS

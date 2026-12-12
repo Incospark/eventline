@@ -8,10 +8,13 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const { STATUS_CODES } = require('node:http');
+const { createHash } = require('node:crypto');
 
 const { User, Event, Booking } = require('./models');
 
 const { HttpError, fail, integer, queryInteger, string, date } = require('./rules');
+
+const isDuplicateKey = (err) => err instanceof mongoose.mongo.MongoServerError && err.code === 11000;
 
 // ============================================================
 // 2. EXPRESS APPLICATION CONFIGURATION
@@ -673,6 +676,16 @@ app.post(
 // 19. BOOK EVENT TICKETS
 // ============================================================
 
+async function findBookingReplay(identity, fingerprint, dbSession) {
+  const booking = await Booking.findOne(identity).select('+requestFingerprint').session(dbSession);
+
+  if (booking && booking.requestFingerprint !== fingerprint) {
+    fail(409, 'Idempotency key already used for a different booking request');
+  }
+
+  return booking;
+}
+
 app.post(
   '/api/events/:id/book',
 
@@ -680,13 +693,32 @@ app.post(
 
   wrap(async (req, res) => {
     const tickets = integer(req.body.tickets, 1, 1000000);
+    const eventId = req.params.id;
+    if (!mongoose.isObjectIdOrHexString(eventId)) {
+      fail(400, 'Invalid resource identifier');
+    }
 
-    const booking = await tx(async (dbSession) => {
+    const key = req.get('Idempotency-Key');
+    if (key !== undefined && !/^[A-Za-z0-9._:-]{1,128}$/.test(key)) {
+      fail(400, 'Invalid idempotency key');
+    }
+
+    const user = req.user._id;
+    const identity = key === undefined ? null : { user, idempotencyKey: key };
+    const fingerprint = identity && createHash('sha256').update(`${eventId.toLowerCase()}:${tickets}`).digest('hex');
+
+    const outcome = await tx(async (dbSession) => {
+      if (identity) {
+        const replay = await findBookingReplay(identity, fingerprint, dbSession);
+        if (replay) {
+          return { booking: replay, created: false };
+        }
+      }
+
       // Atomically reserve available seats.
-
       const event = await Event.findOneAndUpdate(
         {
-          _id: req.params.id,
+          _id: eventId,
 
           deleted: false,
 
@@ -720,7 +752,7 @@ app.post(
       const [newBooking] = await Booking.create(
         [
           {
-            user: req.user._id,
+            user,
 
             event: event._id,
 
@@ -729,6 +761,8 @@ app.post(
             ticketPrice: event.price,
 
             totalPrice: event.price * tickets,
+
+            ...(identity && { idempotencyKey: key, requestFingerprint: fingerprint }),
           },
         ],
 
@@ -737,10 +771,22 @@ app.post(
         }
       );
 
-      return newBooking;
+      return { booking: newBooking, created: true };
+    }).catch(async (err) => {
+      // Requests for different events can contend on the same user/key index.
+      if (!identity || !isDuplicateKey(err) || err.keyPattern?.idempotencyKey !== 1) {
+        throw err;
+      }
+
+      const replay = await findBookingReplay(identity, fingerprint, null);
+      if (!replay) {
+        throw err;
+      }
+
+      return { booking: replay, created: false };
     });
 
-    res.status(201).json(booking);
+    res.status(outcome.created ? 201 : 200).json(outcome.booking);
   })
 );
 
@@ -863,7 +909,7 @@ app.use((err, req, res, next) => {
     return res.status(err.status).json({ message: err.message });
   }
 
-  if (err instanceof mongoose.mongo.MongoServerError && err.code === 11000) {
+  if (isDuplicateKey(err)) {
     return res.status(409).json({ message: 'Duplicate value' });
   }
 

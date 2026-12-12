@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **19 — Idempotency and duplicate booking prevention**. Steps 17.9.5.4–17.9.8 and Step 18 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **20 — Backend security hardening**. Steps 17.9.5.4–17.9.8 and Steps 18–19 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -22,7 +22,7 @@ The next engineering step is **19 — Idempotency and duplicate booking preventi
 | Frontend stack | React, Vite, React Router, Axios, Tailwind, and custom CSS. `frontend/src/main.jsx` currently contains the app, session context, API client, and pages. Vite's documented development URL is `http://localhost:5173`. The frontend uses `VITE_API_URL` to override the API origin and path. |
 | Authentication and authorization | Registration creates regular users and hashes passwords with bcrypt cost 12. Login returns an eight-hour HS256 access token. Protected requests verify a Bearer token with a valid user ID and expiration, then reload the user and role from MongoDB. Administrator routes enforce the database role. Booking history and cancellation enforce ownership, and write handlers select allowed fields. |
 | Discovery and administration | The public list and search support name, venue, category, dates, price, and pagination. Results sort by date and ID. Admins can create and update events, add seats, and soft-delete events when no seats are booked. Updates preserve booked seat counts and disallow date changes while seats are booked. |
-| Booking and cancellation | Booking atomically deducts inventory in a transaction and saves the authenticated owner's booking with a price snapshot. Cancellation conditionally changes the owner's confirmed booking to cancelled and restores seats in the same transaction. Unavailable events and repeated or cross-account cancellations are rejected. Failure rolls back both changes. |
+| Booking and cancellation | Booking atomically deducts inventory in a transaction and saves the authenticated owner's booking with a price snapshot. An optional user-scoped idempotency key protects booking retries. Cancellation conditionally changes the owner's confirmed booking to cancelled and restores seats in the same transaction. Unavailable events and repeated or cross-account cancellations are rejected. Failure rolls back both changes. |
 | HTTP and validation | Public health reports `200` when Mongoose is connected and `503` otherwise. The app enforces a 32 KB JSON body limit, checks content type for nonempty request bodies, validates query keys and values, rejects reversed ranges, escapes search terms, and uses a shared JSON error handler. |
 
 ### Data and invariants
@@ -43,7 +43,7 @@ The next engineering step is **19 — Idempotency and duplicate booking preventi
 
 ## Test baseline and evidence
 
-The current full **346-case** regression passed at Step 18. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
+The current full **356-case** regression passed at Step 19. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
 
 | Test file under `backend/tests/` | Cases |
 | --- | ---: |
@@ -53,6 +53,7 @@ The current full **346-case** regression passed at Step 18. The handover reporte
 | `events.integration.cjs` | 51 |
 | `bookings.integration.cjs` | 46 |
 | `concurrency.integration.cjs` | 7 |
+| `idempotency.integration.cjs` | 10 |
 | `authorization.integration.cjs` | 47 |
 | `validation.integration.cjs` | 59 |
 | `health.integration.cjs` | 12 |
@@ -98,7 +99,7 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - The current README lists integration suites as future work and omits the health route. The suites and route exist in source. Its reference to Atlas integration testing does not describe the automated test setup, which uses the local replica set.
 - The README advises Node.js 22. The inspected workstation has Node.js 24.13.1 and npm 11.1.0. An official supported runtime and CI matrix remain to be verified during deployment preparation.
-- The frontend stores the session in React memory, so a reload clears it. The admin screen uses the public upcoming-events list and requests up to 100 results. Frontend automation, booking idempotency, and the premium redesign remain pending.
+- The frontend stores the session in React memory, so a reload clears it. The admin screen uses the public upcoming-events list and requests up to 100 results. Frontend automation and the premium redesign remain pending.
 - The original assessment specification and historical runner output were unavailable in the repository inspection. Test counts were checked against source. Pass counts and coverage percentages above remain historical. The Atlas database name is supplied context, with no live database verification in this handover.
 
 ## Latest execution results
@@ -150,4 +151,11 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 - Added seven cases in `backend/tests/concurrency.integration.cjs`. All seven passed in each of three consecutive isolated runs. `npm test` then passed 55 unit and 291 integration tests with zero failures, skips, or cancellations.
 - Each targeted run admitted one of eight last-seat requests and two of four simultaneous two-ticket requests against five seats. One of four same-booking cancellation requests succeeded. Both requests cancelling separate bookings succeeded. In the mixed races, the cancellation succeeded and the competing booking conflicted, while the booking against a competing capacity reduction succeeded and the admin update conflicted.
 - The assertions verify consistent persisted inventory in either valid mixed-race ordering. The retry test injected one transient write conflict after reserving seats and observed two transaction attempts, one persisted booking, and one deduction. These are scenario-level correctness results from a single-node replica set. Throughput, multi-node failover, and other interleavings were outside the test scope.
-- Verification used `node --test --test-concurrency=1 tests/concurrency.integration.cjs` three times and `npm test`, on Node.js 24.13.1 and isolated MongoDB 8.3.16. No production files changed. Checkpoint subject is `test: verify concurrent booking invariants (18)`. Next is Step 19.
+- Verification used `node --test --test-concurrency=1 tests/concurrency.integration.cjs` three times and `npm test`, on Node.js 24.13.1 and isolated MongoDB 8.3.16. The change was test-only. Git checkpoint `87ffb2e`. Next was Step 19.
+
+### Step 19 — Idempotency and duplicate booking prevention
+
+- Added optional user-scoped keys and request fingerprints in `backend/src/app.js` and `backend/src/models.js`. A partial unique index covers keyed bookings while allowing unkeyed records. The transaction checks for replay before reserving seats and aborts the losing write on a key conflict. `README.md` records the `201`/`200`/`409` contract and retry behavior.
+- `frontend/src/main.jsx` guards in-flight submissions and reuses the key on a retry of the same request in the mounted detail view. The frontend production build passed. Browser access was unavailable during the attempted live smoke check, so browser-side behavior remains to be verified in Step 29. The API tests cover retry after a successful commit, conflicts and rollback, and retry after an unsuccessful transaction.
+- Added ten cases in `backend/tests/idempotency.integration.cjs`. The targeted suite passed 10 of 10, `npm test` passed 55 unit and 301 integration tests, and `npm run test:coverage:gate` passed with 99.57% application line coverage and 98.98% branch coverage. All tests in those runs had zero failures, skips, and cancellations. Backend verification used Node.js 24.13.1 and isolated MongoDB 8.3.16. There was no production index rollout or performance measurement.
+- Checkpoint subject is `feat: make booking retries idempotent (19)`. Next is Step 20.

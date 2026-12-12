@@ -37,6 +37,8 @@ Open http://localhost:5173. API: http://localhost:5000/api. Frontend can overrid
 
 Send Authorization: Bearer TOKEN. Event creation/update fields: code, name, venue, category, date (ISO timestamp), price (paise), totalSeats. Deletion is soft deletion to retain history. Date changes and capacity reductions conflicting with confirmed bookings are rejected.
 
+Bookings accept an optional `Idempotency-Key` header scoped to the signed-in user. Choose a new key for each intended booking and reuse it on retries of the same event and ticket quantity. Keys accept 1–128 letters, digits, dots, underscores, colons, or hyphens. A new booking returns `201`, an identical replay returns the current booking with `200`, and changing the request while reusing the same key returns `409`. A failed transaction leaves the key available for retry.
+
 ## Verification still required
 Run dependency installation, frontend build, backend tests and Atlas integration tests. Unit tests currently cover numeric/date validation only. Add Supertest integration tests for authentication, event CRUD, concurrent bookings/cancellations, rollback, authorization, filters and frontend tests. Verify timezone boundaries, rate limiting, validation, accessibility and all assessment-specific rules. No real database or browser test results are claimed. Admin list currently shows upcoming events only. No deployment or screenshots included.
 

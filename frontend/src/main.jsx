@@ -1,4 +1,4 @@
-import React, { useState, useEffect, createContext, useContext } from 'react';
+import React, { useState, useEffect, useRef, createContext, useContext } from 'react';
 
 import { createRoot } from 'react-dom/client';
 
@@ -334,6 +334,9 @@ function Detail() {
 
   const [event, setEvent] = useState(null);
   const [quantity, setQuantity] = useState(1);
+  const [booking, setBooking] = useState(false);
+  const bookingInFlight = useRef(false);
+  const lastAttempt = useRef(null);
 
   // Fetch Individual Event Details
 
@@ -350,18 +353,32 @@ function Detail() {
 
   // Handle Ticket Booking
 
-  const handleBooking = (submitEvent) => {
+  const handleBooking = async (submitEvent) => {
     submitEvent.preventDefault();
+    if (!session || bookingInFlight.current) return;
 
-    call(async () => {
-      await api.post(`/events/${id}/book`, {
-        tickets: quantity,
+    const user = session.user.id;
+    const previous = lastAttempt.current;
+    const sameRequest = previous?.user === user && previous.event === id && previous.quantity === quantity;
+    bookingInFlight.current = true;
+    setBooking(true);
+
+    try {
+      await call(async () => {
+        const key = sameRequest ? previous.key : crypto.randomUUID();
+        lastAttempt.current = { user, event: id, quantity, key };
+        await api.post(`/events/${id}/book`, { tickets: quantity }, {
+          headers: { 'Idempotency-Key': key },
+        });
+        lastAttempt.current = null;
+
+        await load();
+        setNotice('Booking confirmed');
       });
-
-      await load();
-
-      setNotice('Booking confirmed');
-    });
+    } finally {
+      bookingInFlight.current = false;
+      setBooking(false);
+    }
   };
 
   // Loading State
@@ -399,6 +416,7 @@ function Detail() {
               min="1"
               max={event.availableSeats}
               value={quantity}
+              disabled={booking}
               onChange={(inputEvent) => setQuantity(Number(inputEvent.target.value))}
             />
           </label>
@@ -407,8 +425,8 @@ function Detail() {
 
           <p>Total: {money(quantity * event.price)}</p>
 
-          <button disabled={!event.availableSeats || new Date(event.date) <= new Date()}>
-            Confirm booking
+          <button disabled={booking || !event.availableSeats || new Date(event.date) <= new Date()}>
+            {booking ? 'Confirming…' : 'Confirm booking'}
           </button>
         </form>
       ) : (
