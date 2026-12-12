@@ -16,7 +16,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 17.9.5.5 — Expanded validation unit testing
 
-- **Status and dependency** — Pending. Follows 17.9.5.4 and uses the current validation rules as the contract.
+- **Status and dependency** — Complete. The validation suite now passes 55 unit tests, including the eight existing cases.
 - **Objective** — Give validation edge cases direct, deterministic tests.
 - **Implementation** — Cover integer and query integer parsing, numeric boundaries, text validation, leap years and century rules, impossible calendar dates and times, timezone offsets, and error status propagation.
 - **Acceptance** — Tests pin the documented valid and invalid behavior at representative boundaries and verify returned values or errors.

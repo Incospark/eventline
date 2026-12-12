@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **17.9.5.5 — Expanded validation unit testing**. Step 17.9.5.4 is complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **17.9.5.6 — Error response verification**. Steps 17.9.5.4 and 17.9.5.5 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -47,7 +47,7 @@ At the end of Step 17.9.5.4 the full **290-case** baseline passed. The handover 
 
 | Test file under `backend/tests/` | Cases |
 | --- | ---: |
-| `rules.test.js` | 8 |
+| `rules.test.js` | 55 |
 | `database.integration.cjs` | 4 |
 | `auth.integration.cjs` | 33 |
 | `events.integration.cjs` | 51 |
@@ -95,4 +95,10 @@ These measurements precede the latest additions and come from the handover. The 
 
 - `backend/src/app.js` and `backend/src/rules.js` now distinguish trusted application responses, one scoped JSON parser, typed MongoDB and Mongoose failures, and unexpected errors. Unexpected responses and logs omit request data and exception diagnostics. Existing test assertions were preserved.
 - `node --test --test-concurrency=1 tests/errors.integration.cjs` passed 30 of 30 cases after the change, with zero failures, skips, or cancellations. `npm test` passed 8 Jest cases and 282 integration cases. The npm CLI recorded exit 0 for both runners and the parent command; the PowerShell wrapper returned 1 while capturing the first npm update notice. Node.js 24.13.1 and isolated MongoDB 8.3.16 were used. Coverage was outside this verification.
-- Checkpoint subject is `fix: sanitize API errors (17.9.5.4)`. Next is 17.9.5.5.
+- Git checkpoint `4396c97`. Next was 17.9.5.5.
+
+### Step 17.9.5.5 — Expanded validation unit testing
+
+- Added 47 tests in `backend/tests/rules.test.js` for integer and decimal-query boundaries, invalid numeric representations, text normalization and length, leap-year and calendar rules, invalid time components, timezone offsets, and propagation of the public message and status. The previous eight cases were retained.
+- `npm run test:unit` passed all 55 tests on Node.js 24.13.1, with zero failures or skips. The backend suite now contains 337 cases. The isolated integration regression is tracked separately. No coverage or performance changes were evaluated in this milestone.
+- Checkpoint subject is `test: expand validation unit coverage (17.9.5.5)`. Next is 17.9.5.6.
