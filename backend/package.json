@@ -11,6 +11,7 @@
     "test:coverage:unit": "jest --runInBand --coverage",
     "test:coverage:integration": "node --experimental-test-coverage --test-coverage-include=src/**/*.js --test --test-concurrency=1 tests/*.integration.cjs",
     "test:coverage": "npm run test:coverage:unit && npm run test:coverage:integration",
+    "test:coverage:gate": "node --experimental-test-coverage --test-coverage-include=src/app.js --test-coverage-lines=99 --test-coverage-branches=95 --test --test-concurrency=1 tests/*.integration.cjs",
     "seed:admin": "node src/seed.js"
   },
   "dependencies": {

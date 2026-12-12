@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **17.9.7 — Automated coverage thresholds**. Steps 17.9.5.4–17.9.6 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **17.9.8 — Final backend testing regression**. Steps 17.9.5.4–17.9.7 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -130,4 +130,10 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - Updated `backend/package.json` to scope native test coverage to production source. Confirmed that only `app.js`, `models.js`, and `rules.js` appear in the integration report. No tests were added for this reporting change.
 - `npm run test:coverage` passed 55 unit and 284 integration tests with zero failures, skips, or cancellations on Node.js 24.13.1. Coverage scopes, entry-point limits, and actual results are documented above. This run measured coverage without a gate.
-- Checkpoint subject is `test: scope reporting to production source (17.9.6)`. Next is 17.9.7.
+- Git checkpoint `7ec38b2`. Next was 17.9.7.
+
+### Step 17.9.7 — Automated coverage thresholds
+
+- Added `npm run test:coverage:gate` in `backend/package.json`. The native runner enforces at least 99% line and 95% branch coverage for `src/app.js` through the complete integration suite.
+- The gate passed with 284 tests, 99.77% application line coverage, and 98.82% branch coverage. A health-only run against the same gate passed its 12 tests and correctly exited 1 for insufficient line and branch coverage (33.52% and 53.85%). No changes to tests or production behavior were necessary for the gate.
+- Checkpoint subject is `test: enforce application coverage thresholds (17.9.7)`. Next is 17.9.8.

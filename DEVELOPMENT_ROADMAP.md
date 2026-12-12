@@ -48,7 +48,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 17.9.7 — Automated coverage thresholds
 
-- **Status and dependency** — Pending. Requires the coverage scope defined in 17.9.6.
+- **Status and dependency** — Complete. The app coverage gate passed the full suite and rejected an intentionally incomplete health-only run.
 - **Objective** — Make meaningful coverage requirements enforceable.
 - **Implementation** — Enforce coverage thresholds with a repeatable command. Target at least **99% application line coverage** and **95% application branch coverage** where practical. Verify critical booking paths through behavior and transaction assertions.
 - **Acceptance** — The gate passes with measured coverage at the documented thresholds and fails below them. Record any justified deviation with the observed figures and rationale. Tests must protect real behavior.
