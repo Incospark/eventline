@@ -9,7 +9,7 @@ Eventline is a full-stack event ticket booking application. Customers can find e
 | Data | MongoDB replica set with users, events, and bookings |
 | Verification | Jest, Node's test runner, Supertest, Playwright, and axe-core |
 
-[Architecture](docs/ARCHITECTURE.md) · [API specification](backend/openapi.json) · [Deployment and CI](docs/DEPLOYMENT.md) · [Design and artwork](frontend/DESIGN.md) · [Verified status](PROJECT_STATUS.md)
+[Architecture](docs/ARCHITECTURE.md) · [API specification](backend/openapi.json) · [Deployment and CI](docs/DEPLOYMENT.md) · [Design and artwork](frontend/DESIGN.md) · [Demonstration and interview](docs/INTERVIEW.md) · [Verified status](PROJECT_STATUS.md)
 
 ## Run a disposable demo
 

@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **32 — Final submission and interview preparation**. Steps 17.9.5.4–17.9.8 and Steps 18–31 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+**Local submission verification is complete.** Steps 17.9.5.4–17.9.8 and Steps 18–32 are complete within the authorized local scope. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history. Publication, hosted checks, and original assessment review are outstanding outside that scope.
 
 | Repository item | State |
 | --- | --- |
@@ -43,7 +43,7 @@ The next engineering step is **32 — Final submission and interview preparation
 
 ## Test baseline and evidence
 
-The latest full backend run passed **371 cases** at Step 30. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
+The final clean-snapshot run passed **371 backend cases** at Step 32. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
 
 | Test file under `backend/tests/` | Cases |
 | --- | ---: |
@@ -249,4 +249,11 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 ### Step 31 — Professional documentation and architecture
 
 - Replaced the outdated starter README with a reproducible demo, development commands, API and verification links, and the actual AI-assistance history. Added architecture, relationship, and transaction diagrams in `docs/ARCHITECTURE.md`. It explains security, indexes, retries, and verified limits alongside the deployment, OpenAPI, project status, and design references.
-- Checked relative documentation links and package scripts, and reviewed the architecture against source and the measured test evidence. In a fresh tracked snapshot of the application, both `npm ci` installs succeeded, the frontend production build succeeded, and the documented disposable demo started and listed its three seeded event fixtures. This step changed documentation only. Checkpoint subject is `docs: document Eventline architecture and operation (31)`. Next is Step 32.
+- Checked relative documentation links and package scripts, and reviewed the architecture against source and the measured test evidence. In a fresh tracked snapshot of the application, both `npm ci` installs succeeded, the frontend production build succeeded, and the documented disposable demo started and listed its three seeded event fixtures. This step changed documentation only. Git checkpoint `7dfb990`. Next was Step 32.
+
+### Step 32 — Final submission and interview preparation
+
+- Added the walkthrough, evidence-backed technical questions, and submission checklist in [docs/INTERVIEW.md](docs/INTERVIEW.md). Cross-checked the recovery and development checkpoints, documentation links, release source, ignored secret paths, and tracked text for common credential patterns.
+- Reverified the application in a fresh tracked snapshot from the Step 30 delivery commit. Both locked installs and the production build passed. `npm test` and `npm run test:coverage` each passed 56 unit and 315 integration cases with zero failures, skips, or cancellations. The application gate passed all 315 integration cases at 99.59% line and 98.58% branch coverage. The full native production report measured 96.11% line and 94.95% branch coverage across its seven loaded modules.
+- Frontend `npm test` passed all three cases. `npm run test:e2e` passed all six cases against the production build in Chromium using an isolated MongoDB replica set. Both production dependency audits reported zero findings. The backend full audit retained 18 moderate development-tree entries. The frontend full audit reported zero findings.
+- The submission is verified for a local demo. The assessment specification and AI-use policy, hosted CI, an external deployment, live Atlas, native screen-reader checks, and other browser engines remain unverified. These results did not involve a production database or an external publish operation. The final local checkpoint subject is `docs: record final verification and interview readiness (32)`.

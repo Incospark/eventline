@@ -1,0 +1,44 @@
+# Eventline demonstration and interview guide
+
+## Demo walkthrough
+
+1. Start the disposable local app using the [README](../README.md). Check `/api/health` and confirm the three fixture events appear. Keep the development or Atlas database separate from demonstration data.
+2. Show discovery on desktop and mobile. Select a category, show the price filters, then open an event. Explain that the API performs strict validation and returns a sorted page, with prices in integer paise.
+3. Register a disposable customer, book two tickets, and open **My bookings**. Observe the booking status, retained price, and seat deduction. Cancel the booking and verify that the seats become available again.
+4. Sign in with the disposable administrator fixture. Create an event, add seats, edit it, and soft-delete it when there are no confirmed bookings. Explain where the administrator role is enforced.
+5. Open `/api/docs/`. Point to the booking and cancellation contracts, the idempotency key, and the error responses. The [booking sequence and model diagrams](ARCHITECTURE.md) show where the server and database enforce the rules.
+6. Show the automated evidence. The isolated browser test simulates a lost response after commit and verifies that retry returns the stored booking without using another seat. The backend concurrency suite compares HTTP outcomes with persisted inventory. The [status record](../PROJECT_STATUS.md) contains the measured results and their limits.
+
+```powershell
+npm --prefix frontend run test:e2e -- --grep "retries a committed booking"
+Push-Location backend
+node --test --test-concurrency=1 tests/concurrency.integration.cjs
+npm run benchmark:events
+Pop-Location
+```
+
+## Questions to prepare
+
+| Question | Evidence-backed answer |
+| --- | --- |
+| How do you prevent overselling? | Booking conditionally updates an active future event only when enough seats exist. The decrement and booking insert share a MongoDB transaction. Contention and rollback tests assert the persisted seat invariant. In the tested eight-way last-seat race, one request succeeded. |
+| Why does cancelling twice fail safely? | The first write matches the caller and a `confirmed` booking. After it becomes `cancelled`, another request cannot match that condition. The same transaction restores seats, and a failed event update rolls back the status change. |
+| What happens if a response is lost after the booking commits? | A retry with the same user-scoped key and fingerprint returns the persisted booking with `200`. A changed event or quantity using the same key returns `409`. The unique partial index and transaction protect the losing write. |
+| Why use a MongoDB replica set in tests? | The critical booking and cancellation paths require multi-document transactions. The temporary replica set exercises the real driver and storage operations. It gives reproducible single-node evidence for the tested cases. |
+| How is administrator access enforced? | Tokens carry a user identifier and expire after eight hours. The API verifies the token, loads the user and current role, and checks the admin role on protected writes. The client guard helps users navigate. |
+| How are prices and history preserved? | The server derives prices from the event in the booking transaction and persists integer paise per ticket and in total. History retains those amounts when the event's price changes. |
+| Why use offset pagination and these indexes? | The event list has a simple page/limit contract and deterministic date and ID ordering. The ordered category index reduced a measured first-page query from 995 examined documents to 20 on the 6,000-event fixture. Deep offsets and unanchored text search still do more work. |
+| How are errors kept safe? | Known parser and MongoDB failures are classified structurally. The API returns stable messages and reserves generic `500` responses for unexpected failures. The integration suite asserts response redaction, rollback, and recovery. |
+| What would you change for scale? | Verify multi-node behavior, share rate-limit state across instances, and measure real traffic before changing search or pagination. A full production review would also address immediate session revocation, monitoring, and the deployment-specific proxy policy. |
+
+## Submission checklist
+
+- [x] Verify clean lockfile installs and a frontend production build.
+- [x] Run backend regression, production coverage, and the application coverage gate.
+- [x] Run frontend unit tests and browser tests against the isolated built app.
+- [x] Verify runtime dependency audit results and record remaining development advisories.
+- [x] Verify the local demo, API contract, deployment preparation, and recovery checkpoints.
+- [x] Review core UI flows at mobile, tablet, and desktop widths and document accessibility scope.
+- [ ] Confirm the original assessment requirements and AI-use policy. The supplied repository does not contain them.
+- [ ] Authorize and verify hosted CI, HTTPS deployment, and any Atlas rollout if the submission calls for them.
+- [ ] Extend native screen-reader and cross-browser verification if the submission requires those assurances.

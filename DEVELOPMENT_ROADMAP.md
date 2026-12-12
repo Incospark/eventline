@@ -182,7 +182,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 32 — Final submission and interview preparation
 
-- **Status and dependency** — Pending. Requires the documented and verified project from Step 31.
+- **Status and dependency** — Complete for local submission readiness. Clean locked installs, build, regression, coverage gate, production browser tests, and dependency checks were verified. External and assessment-specific checks are listed in the submission checklist.
 - **Objective** — Deliver an evidence-backed, interview-ready submission.
 - **Implementation** — Audit installation, build, tests, documentation, security, and usability. Prepare a demonstration flow, architecture walkthrough, likely interview questions and accurate answers, and a final submission checklist. Explain transactions, concurrency, idempotency, auth, database design, performance tradeoffs, and test isolation.
 - **Acceptance** — The demonstration is repeatable, the checklist accurately distinguishes completed and pending work, and claims are supported by implementation or recorded measurements.
