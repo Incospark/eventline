@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **31 — Professional documentation and architecture**. Steps 17.9.5.4–17.9.8 and Steps 18–30 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **32 — Final submission and interview preparation**. Steps 17.9.5.4–17.9.8 and Steps 18–31 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -111,8 +111,7 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 ## Known limitations and discrepancies
 
-- The current README lists some existing integration suites as future work. Its reference to Atlas integration testing does not describe the automated test setup, which uses the local replica set.
-- The README advises Node.js 22. The inspected workstation has Node.js 24.13.1 and npm 11.1.0. An official supported runtime and CI matrix remain to be verified during deployment preparation.
+- Automated tests use a temporary local replica set. Node.js 24 is the supported line. Verification used Node.js 24.13.1 and npm 11.1.0. Hosted Linux CI execution remains pending.
 - The frontend persists the short-lived Bearer session in same-tab session storage. The token is accessible to scripts running on the frontend origin. The admin screen pages through upcoming events using the public API. Accessibility verification used Chromium's accessibility tree, keyboard walkthroughs, and axe-core. Native screen-reader and additional browser checks remain outstanding.
 - Login and registration quotas are local to each API process. The deployment can configure an explicit trusted-proxy list, and multi-instance deployment needs shared throttling. Sign-out clears the frontend token and the server continues to enforce its eight-hour expiration and current database permissions. Server-side token revocation, MFA, and centralized authentication telemetry remain outside the current implementation. The established duplicate-registration `409` remains observable.
 - The latest production audits reported zero findings. The backend development audit reported 18 moderate dependency entries associated with the Jest and minimatch tree. The published Jest version was already installed and the audit proposed a downgrade with a breaking-change flag. This development-only finding remains open. [minimatch advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
@@ -245,4 +244,9 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - Added a Node.js 24 runtime range, local same-origin delivery of the production frontend, a stricter frontend content policy, loopback binding by default, optional trusted proxy configuration, and graceful server shutdown. `docs/DEPLOYMENT.md` records build, readiness, configuration, and deployment boundaries. The read-only CI workflow performs locked installs, runtime dependency audits, coverage and threshold checks, frontend tests and build, and production Playwright verification. Action commits are pinned to verified releases. [Checkout release](https://github.com/actions/checkout/releases/tag/v7.0.1) · [Setup Node release](https://github.com/actions/setup-node/releases/tag/v7.2.0)
 - Added three delivery tests for deep links, response headers, routing boundaries, and an absent frontend build. The security and delivery run passed eight cases. The backend coverage pipeline passed 56 unit and 315 integration cases, and the application gate passed at 99.59% lines and 98.58% branches. Frontend unit tests passed all three cases and the build succeeded. All six Playwright cases passed against the built frontend and production delivery middleware. Both production audits reported zero findings.
-- A local startup of the production CLI against an isolated replica verified readiness, SPA fallback, CSP, and immutable hashed assets. Workflow YAML and action references were validated locally. Hosted CI, actual deployment, live Atlas, and POSIX shutdown behavior remain unverified in this Windows session. Checkpoint subject is `build: prepare verified production delivery and CI (30)`. Next is Step 31.
+- A local startup of the production CLI against an isolated replica verified readiness, SPA fallback, CSP, and immutable hashed assets. Workflow YAML and action references were validated locally. Hosted CI, actual deployment, live Atlas, and POSIX shutdown behavior remain unverified in this Windows session. Git checkpoint `39b59e8`. Next was Step 31.
+
+### Step 31 — Professional documentation and architecture
+
+- Replaced the outdated starter README with a reproducible demo, development commands, API and verification links, and the actual AI-assistance history. Added architecture, relationship, and transaction diagrams in `docs/ARCHITECTURE.md`. It explains security, indexes, retries, and verified limits alongside the deployment, OpenAPI, project status, and design references.
+- Checked relative documentation links and package scripts, and reviewed the architecture against source and the measured test evidence. In a fresh tracked snapshot of the application, both `npm ci` installs succeeded, the frontend production build succeeded, and the documented disposable demo started and listed its three seeded event fixtures. This step changed documentation only. Checkpoint subject is `docs: document Eventline architecture and operation (31)`. Next is Step 32.

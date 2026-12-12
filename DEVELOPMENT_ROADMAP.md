@@ -174,7 +174,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 31 — Professional documentation and architecture
 
-- **Status and dependency** — Pending. Requires the verified implementation and operational decisions through Step 30.
+- **Status and dependency** — Complete. Documentation matches the application and the documented install, build, and disposable demo were rehearsed from a fresh snapshot.
 - **Objective** — Make the project reproducible, reviewable, and easy to explain.
 - **Implementation** — Update the README and setup guidance. Include API documentation, architecture and data relationships, transactions and idempotency, security design, test results, deployment instructions, design decisions, and known limitations.
 - **Acceptance** — A new engineer can follow the setup and verification steps. Architecture diagrams and claims match the source and measured behavior.
