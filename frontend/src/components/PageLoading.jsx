@@ -1,5 +1,5 @@
 import React from 'react';
 
 export default function PageLoading({ children }) {
-  return <p role="status">{children}</p>;
+  return <p className="state-panel" role="status">{children}</p>;
 }

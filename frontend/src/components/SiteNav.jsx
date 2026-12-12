@@ -1,33 +1,31 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 
 export default function SiteNav() {
   const { session, setSession } = useApp();
 
   return (
-    <nav className="bg-white border-b p-4 flex flex-wrap gap-5 items-center">
-      <Link to="/" className="text-2xl">
-        Eventline
-      </Link>
-
-      <Link to="/">Explore</Link>
-
-      {session ? (
-        <>
-          <Link to="/bookings">My bookings</Link>
-
-          {session.user.role === 'admin' && <Link to="/admin">Admin</Link>}
-
-          <button onClick={() => setSession(null)}>Sign out</button>
-        </>
-      ) : (
-        <>
-          <Link to="/login">Login</Link>
-
-          <Link to="/register">Register</Link>
-        </>
-      )}
-    </nav>
+    <header className="site-header">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <div className="site-nav">
+        <Link to="/" className="brand"><span className="brand-mark" aria-hidden="true" />Eventline</Link>
+        <nav className="nav-links" aria-label="Main navigation">
+          <NavLink to="/" end>Explore</NavLink>
+          {session && <NavLink to="/bookings">My bookings</NavLink>}
+          {session?.user.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
+        </nav>
+        <div className="nav-actions">
+          {session ? (
+            <button className="button button-outline" type="button" onClick={() => setSession(null)}>Sign out</button>
+          ) : (
+            <>
+              <Link className="nav-login" to="/login">Login</Link>
+              <Link className="button button-dark" to="/register">Register</Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
   );
 }

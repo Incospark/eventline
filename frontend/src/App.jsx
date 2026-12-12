@@ -15,8 +15,8 @@ function Shell() {
   return (
     <>
       <SiteNav />
-      <main className="max-w-6xl mx-auto p-5">
-        {notice && <p role="status" className="bg-white border p-3 mb-4 rounded">{notice}</p>}
+      <main id="main-content" className="site-main" tabIndex={-1}>
+        {notice && <p role="status" className="app-notice">{notice}</p>}
         <Routes>
           <Route path="/" element={<EventsPage />} />
           <Route path="/login" element={<AuthPage key="login" />} />
@@ -28,7 +28,7 @@ function Shell() {
           <Route element={<RequireSession admin />}>
             <Route path="/admin" element={<AdminPage />} />
           </Route>
-          <Route path="*" element={<p>Page not found.</p>} />
+          <Route path="*" element={<p className="state-panel">Page not found.</p>} />
         </Routes>
       </main>
     </>
