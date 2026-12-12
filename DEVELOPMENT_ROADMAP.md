@@ -1,0 +1,189 @@
+# Eventline development roadmap
+
+The first implementation milestone is **17.9.5.4 — Global error handler hardening**. Implementation begins only after explicit authorization from the user. Every milestone below is pending at handover. Record evidence and any blockers in [PROJECT_STATUS.md](PROJECT_STATUS.md) against the expectations in [QUALITY_STANDARDS.md](QUALITY_STANDARDS.md).
+
+Backend commands below run from `backend`. Frontend commands run from `frontend`. Use isolated replica sets for integration tests and isolated local environments for browser tests. Where a milestone introduces a script, record the final command and observed result in the status document.
+
+## Backend correctness and coverage
+
+### Step 17.9.5.4 — Global error handler hardening
+
+- **Status and dependency** — Pending. Requires the existing error suite and explicit authorization to start implementation.
+- **Objective** — Resolve the four known error-response failures.
+- **Implementation** — Classify parser, Mongoose, trusted application, and unexpected errors through structured metadata or error classes. Preserve duplicate-record, authentication, authorization, business conflict, and generic `500` responses. Protect request contents and database details in responses and logs.
+- **Acceptance** — Malformed JSON returns `400` and `Malformed JSON request body`. Oversized bodies return `413` and `Request body exceeds the allowed size`. Invalid resource identifiers return `400` and `Invalid resource identifier`. Model validation failures return `400` and `Invalid data`. The existing assertions remain intact.
+- **Verification** — Run `node --test --test-concurrency=1 tests/errors.integration.cjs`. Record the outcome of all 30 cases and review the response mappings.
+
+### Step 17.9.5.5 — Expanded validation unit testing
+
+- **Status and dependency** — Pending. Follows 17.9.5.4 and uses the current validation rules as the contract.
+- **Objective** — Give validation edge cases direct, deterministic tests.
+- **Implementation** — Cover integer and query integer parsing, numeric boundaries, text validation, leap years and century rules, impossible calendar dates and times, timezone offsets, and error status propagation.
+- **Acceptance** — Tests pin the documented valid and invalid behavior at representative boundaries and verify returned values or errors.
+- **Verification** — Run `npm run test:unit` and record new cases and results.
+
+### Step 17.9.5.6 — Error response verification
+
+- **Status and dependency** — Pending. Requires 17.9.5.4 and 17.9.5.5.
+- **Objective** — Verify safe response contracts and intact database state after failures.
+- **Implementation** — Review the status codes and JSON envelopes for parser errors, validation, auth, duplicates, conflicts, and unexpected failures. Check error-path writes, rollback, and recovery on an isolated replica set.
+- **Acceptance** — The error suite confirms appropriate messages without sensitive values, and failed requests preserve persisted data and booking inventory as expected.
+- **Verification** — Run the isolated error, validation, and bookings integration suites with `node --test --test-concurrency=1` followed by those three test paths. Review error-response assertions and database state checks.
+
+### Step 17.9.5.7 — Complete regression testing
+
+- **Status and dependency** — Pending. Requires 17.9.5.6.
+- **Objective** — Establish a verified green backend regression after the error and validation work.
+- **Implementation** — Run the entire backend suite against the isolated test setup. Diagnose and address regressions while preserving existing behaviors and assertions.
+- **Acceptance** — Every expected test passes, including the original 290 cases and the added validation cases. Record counts and account for failures, skips, and cancellations.
+- **Verification** — Run `npm test` and record the unit and integration totals.
+
+### Step 17.9.6 — Production-only coverage reporting
+
+- **Status and dependency** — Pending. Requires a verified regression from 17.9.5.7.
+- **Objective** — Report coverage of production source independently of test code.
+- **Implementation** — Limit the production denominator to the intended backend source files. Report application, validation, models, and entry points with distinct scopes. Document intentional exclusions, aggregation, and unmeasured files.
+- **Acceptance** — Reports exclude test and setup code from production coverage, expose each denominator, and identify unmeasured entry points. Historical measurements remain labeled as historical.
+- **Verification** — Run `npm run test:coverage` with the revised scripts and inspect reports for file scope, per-file figures, totals, and exclusions.
+
+### Step 17.9.7 — Automated coverage thresholds
+
+- **Status and dependency** — Pending. Requires the coverage scope defined in 17.9.6.
+- **Objective** — Make meaningful coverage requirements enforceable.
+- **Implementation** — Enforce coverage thresholds with a repeatable command. Target at least **99% application line coverage** and **95% application branch coverage** where practical. Verify critical booking paths through behavior and transaction assertions.
+- **Acceptance** — The gate passes with measured coverage at the documented thresholds and fails below them. Record any justified deviation with the observed figures and rationale. Tests must protect real behavior.
+- **Verification** — Run the coverage gate and verify its failure path using an isolated coverage report fixture or a temporary threshold override.
+
+### Step 17.9.8 — Final backend testing regression
+
+- **Status and dependency** — Pending. Requires 17.9.7.
+- **Objective** — Establish the tested backend checkpoint for concurrency work.
+- **Implementation** — Run the full testing and coverage pipeline using the documented environment. Resolve regressions and record actual results and exclusions.
+- **Acceptance** — Unit, integration, and coverage checks pass under the defined gate. The status record includes commands, totals, scope, and any execution limits.
+- **Verification** — Run `npm test`, `npm run test:coverage`, and the documented gate if it is separate.
+
+## Concurrency, API, and database engineering
+
+### Step 18 — Advanced concurrency and race-condition testing
+
+- **Status and dependency** — Pending. Requires the backend checkpoint from 17.9.8 and an isolated replica set.
+- **Objective** — Measure booking and cancellation correctness under simultaneous requests.
+- **Implementation** — Test last-seat competition, oversubscription, concurrent cancellation, booking versus cancellation, booking versus admin updates, and transaction retries. Use explicit coordination where order matters and deterministic assertions for valid outcomes.
+- **Acceptance** — Record actual successful and rejected requests and assert booking counts, statuses, and the inventory invariant. Demonstrate that confirmed quantities stay within capacity across the tested scenarios.
+- **Verification** — Run the concurrency suite repeatedly, then run `npm test`. Describe the scenarios tested and any limits on the conclusions.
+
+### Step 19 — Idempotency and duplicate booking prevention
+
+- **Status and dependency** — Pending. Builds on Step 18 and the existing transaction behavior.
+- **Objective** — Make retries safe and prevent accidental duplicate bookings across concurrent requests.
+- **Implementation** — Define the idempotency key and its authenticated-user scope, request fingerprint, unique database constraint, and transaction behavior. Define responses for replay, changed payload, and concurrent reuse. Prevent duplicate submits in the frontend as an additional guard.
+- **Acceptance** — Identical retries reserve inventory once and return the documented result. Conflicting reuse has a defined response, user scopes remain isolated, and existing records and callers retain documented compatibility.
+- **Verification** — Test replay, payload conflicts, concurrent duplicates, failed attempts and retries, and users sharing a key. Compare booking counts and inventory, verify the frontend submission flow, then run `npm test`.
+
+### Step 20 — Backend security hardening
+
+- **Status and dependency** — Pending. Requires the booking behavior from Step 19 and a verified backend regression.
+- **Objective** — Review and harden the API's security controls against relevant OWASP guidance.
+- **Implementation** — Review auth and JWT lifecycle, password handling, authorization, validation, CORS, security headers, rate limits, brute-force protection, dependencies, secrets, NoSQL injection defenses, error sanitization, and logging. Evaluate compatibility before changing dependencies. Forceful audit fixes require approval.
+- **Acceptance** — Record reviewed risks, implemented controls, regression evidence, and any remaining risks. Security-sensitive responses and logs protect credentials and internal data.
+- **Verification** — Perform a defensive code and dependency review, verify controls through isolated automated tests, and run `npm test`.
+
+### Step 21 — Comprehensive API validation review
+
+- **Status and dependency** — Pending. Requires the security and request contracts from Step 20.
+- **Objective** — Verify consistent validation and frontend interoperability across all endpoints.
+- **Implementation** — Review malformed bodies, identifier handling, unsupported parameters, boundary values, timezone interpretation, and business conflicts. Standardize and document date and time conventions and audit frontend query serialization.
+- **Acceptance** — All endpoints have documented validation behavior, status codes, and timezone rules. Frontend queries remain compatible with strict validation.
+- **Verification** — Add missing API boundary and contract checks, exercise frontend request serialization, run `npm test`, and run the frontend `npm run build`.
+
+### Step 22 — Database optimization and performance
+
+- **Status and dependency** — Pending. Requires stable query and transaction contracts from Step 21.
+- **Objective** — Measure database behavior and improve it where the evidence warrants changes.
+- **Implementation** — Use representative isolated data to review indexes, query plans, projections, pagination, search, and transaction duration. Measure a baseline before changing query or index behavior. Adopt caching only if measured requirements justify it.
+- **Acceptance** — Record dataset characteristics, methodology, and before-and-after measurements for changes. Preserve query semantics, stored data compatibility, and booking invariants.
+- **Verification** — Compare query plans and benchmark results on identical isolated datasets, then run the database, discovery, and booking regressions.
+
+### Step 23 — Swagger/OpenAPI documentation
+
+- **Status and dependency** — Pending. Requires the verified API contracts and query behavior from Steps 21 and 22.
+- **Objective** — Provide complete, accurate API documentation with interactive exploration where appropriate.
+- **Implementation** — Describe access and Bearer authentication, request and response schemas, pagination, status codes, error envelopes, booking and cancellation behavior, and admin operations. Use synthetic examples.
+- **Acceptance** — Every supported endpoint has an accurate specification. Examples and responses match the implementation, and any interactive docs can be exercised safely in a local test environment.
+- **Verification** — Validate the OpenAPI document, compare its operations with Express routes, and exercise representative requests and errors against the isolated API.
+
+## Frontend architecture and product experience
+
+### Step 24 — Advanced frontend architecture
+
+- **Status and dependency** — Pending. Requires the backend phases through Step 23.
+- **Objective** — Make the existing React app easier to maintain and test.
+- **Implementation** — Organize components, pages, hooks, services, contexts, and reusable utilities by responsibility. Add suitable error boundaries, loading states, and centralized API integration while preserving the stack and routes.
+- **Acceptance** — Current customer and admin flows still work, and page, data, session, and error responsibilities are clear.
+- **Verification** — Run `npm run build` from `frontend` and exercise each existing route with an isolated backend.
+
+### Step 25 — Advanced frontend functionality
+
+- **Status and dependency** — Pending. Requires Step 24 and the API contracts through Step 23.
+- **Objective** — Make customer and administrator workflows resilient to ordinary failures.
+- **Implementation** — Improve session handling and route protection, centralized API errors, search and pagination, booking and cancellation interactions, admin forms, loading and empty states, and duplicate submission handling. Handle network failures and expired sessions.
+- **Acceptance** — Core flows and failure states give actionable feedback. Protected routes behave consistently, strict API contracts are respected, and booking retries use the backend idempotency contract.
+- **Verification** — Run `npm run build`. Exercise expired sessions, network interruptions, retry and double submission, filtering, pagination, and admin actions against an isolated API.
+
+### Step 26 — Ultra-premium UI/UX redesign
+
+- **Status and dependency** — Pending. Requires completed backend engineering through Step 23 and functional frontend work through Step 25.
+- **Objective** — Deliver a distinctive, commercially polished Eventline experience suitable for a competitive interview demonstration.
+- **Implementation** — Define an original visual identity with refined typography, spacing, navigation, imagery, and hierarchy. Design discovery, event cards, immersive details, booking and cancellation, and a professional admin dashboard. Draw on the visual refinement of Apple and Samsung while using original layouts, branding, and assets.
+- **Acceptance** — The customer and admin journeys feel coherent and polished across key states. The design favors clear actions and intentional visual detail. All existing workflows remain functional.
+- **Verification** — Review the built UI and representative screenshots across core journeys and viewport sizes. Repeat the functional smoke checks.
+
+### Step 27 — Advanced animations and micro-interactions
+
+- **Status and dependency** — Pending. Requires the visual system established in Step 26.
+- **Objective** — Use motion to clarify state changes and feedback.
+- **Implementation** — Design purposeful transitions, loading skeletons, booking feedback, confirmation states, and navigation, card, or dialog interactions where appropriate. Provide reduced-motion behavior and review responsiveness during transitions.
+- **Acceptance** — Motion communicates useful state, remains smooth in representative flows, and respects reduced-motion preferences. Interaction and focus remain usable during transitions.
+- **Verification** — Exercise transitions under normal and reduced-motion settings, review keyboard behavior, and profile representative interactions in browser developer tools.
+
+### Step 28 — Responsive design and accessibility
+
+- **Status and dependency** — Pending. Requires the UI and interaction work through Step 27.
+- **Objective** — Support mobile, tablet, laptop, and desktop use and target WCAG 2.2 AA where applicable.
+- **Implementation** — Review responsive layout, contrast, semantics, labels, keyboard navigation, focus, screen-reader behavior, touch targets, and reduced motion. Prioritize the complete customer and administrator journeys.
+- **Acceptance** — Core flows remain usable across representative viewport sizes and input modes. Record verified accessibility checks and any known gaps with their impact.
+- **Verification** — Use automated accessibility checks, keyboard and screen-reader walkthroughs, contrast measurements, and visual reviews at representative viewport sizes.
+
+## Delivery and interview readiness
+
+### Step 29 — End-to-end testing
+
+- **Status and dependency** — Pending. Requires stable frontend workflows and accessibility work through Step 28.
+- **Objective** — Verify the integrated product in a browser with isolated data.
+- **Implementation** — Choose a justified browser test framework and automate registration, login, discovery, filtering, event details, booking, cancellation, and admin workflows. Include key failure states and responsive cases.
+- **Acceptance** — Tests start with reproducible isolated data, exercise real frontend-to-backend behavior, and pass under the documented command without arbitrary waits.
+- **Verification** — Run the browser suite repeatedly from a clean test state, then run backend regression and frontend build checks.
+
+### Step 30 — Deployment and CI/CD
+
+- **Status and dependency** — Pending. Requires Step 29 and verified local test and build commands.
+- **Objective** — Prepare reproducible deployment and CI with credible runtime configuration and health monitoring.
+- **Implementation** — Pin a supported runtime and document environment variables, build, and deployment steps. Configure automated tests, builds, and security checks. Prepare health monitoring and production settings. External deployment, publication, and paid resources require explicit approval.
+- **Acceptance** — Repository configuration can be validated locally and documents how release verification, environment configuration, and health checks work. Record external checks as pending where authorization is required.
+- **Verification** — Run the intended CI commands locally, validate workflow and deployment configuration, and verify readiness and health checks against an isolated environment.
+
+### Step 31 — Professional documentation and architecture
+
+- **Status and dependency** — Pending. Requires the verified implementation and operational decisions through Step 30.
+- **Objective** — Make the project reproducible, reviewable, and easy to explain.
+- **Implementation** — Update the README and setup guidance. Include API documentation, architecture and data relationships, transactions and idempotency, security design, test results, deployment instructions, design decisions, and known limitations.
+- **Acceptance** — A new engineer can follow the setup and verification steps. Architecture diagrams and claims match the source and measured behavior.
+- **Verification** — Review commands and links, rehearse the documented setup in an isolated environment, and compare architectural descriptions and reported results with versioned evidence.
+
+### Step 32 — Final submission and interview preparation
+
+- **Status and dependency** — Pending. Requires the documented and verified project from Step 31.
+- **Objective** — Deliver an evidence-backed, interview-ready submission.
+- **Implementation** — Audit installation, build, tests, documentation, security, and usability. Prepare a demonstration flow, architecture walkthrough, likely interview questions and accurate answers, and a final submission checklist. Explain transactions, concurrency, idempotency, auth, database design, performance tradeoffs, and test isolation.
+- **Acceptance** — The demonstration is repeatable, the checklist accurately distinguishes completed and pending work, and claims are supported by implementation or recorded measurements.
+- **Verification** — Perform a final clean setup and verification pass, rehearse the demo and answers, and review the submission materials against the actual application and recorded results.

@@ -1,0 +1,94 @@
+# Eventline project status
+
+## Current checkpoint
+
+The next engineering step is **17.9.5.4 — Global error handler hardening**. It is pending implementation authorization. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 are recorded as complete in the handover history. These are inherited milestone states.
+
+| Repository item | State |
+| --- | --- |
+| Project and Git root | `C:\Programs\WebDev\hackerthons\event-ticket-booking` |
+| Development branch | `codex-development` |
+| Recovery branch | `main` at `15fdf92d12ca2aacaa31e35ed33435555684505a` |
+| Remote | None configured at handover |
+| Parent repository | `C:\Programs\WebDev` is outside Eventline's working scope |
+| Remaining work | [Development roadmap](DEVELOPMENT_ROADMAP.md) |
+
+## Architecture and implemented behavior
+
+| Area | Current implementation |
+| --- | --- |
+| API entry points | `backend/src/server.js` loads configuration, connects MongoDB, initializes Mongoose models, and starts the API. `backend/src/app.js` exports the Express app independently of server startup. `rules.js` provides shared validation and `seed.js` creates administrator accounts. |
+| Backend stack | Node.js, CommonJS JavaScript, Express, Mongoose, MongoDB, `jsonwebtoken`, bcryptjs, CORS, and dotenv. The local API defaults to port `5000` under `/api`. |
+| Frontend stack | React, Vite, React Router, Axios, Tailwind, and custom CSS. `frontend/src/main.jsx` currently contains the app, session context, API client, and pages. Vite's documented development URL is `http://localhost:5173`. The frontend uses `VITE_API_URL` to override the API origin and path. |
+| Authentication and authorization | Registration creates regular users and hashes passwords with bcrypt cost 12. Login returns an eight-hour HS256 access token. Protected requests verify a Bearer token with a valid user ID and expiration, then reload the user and role from MongoDB. Administrator routes enforce the database role. Booking history and cancellation enforce ownership, and write handlers select allowed fields. |
+| Discovery and administration | The public list and search support name, venue, category, dates, price, and pagination. Results sort by date and ID. Admins can create and update events, add seats, and soft-delete events when no seats are booked. Updates preserve booked seat counts and disallow date changes while seats are booked. |
+| Booking and cancellation | Booking atomically deducts inventory in a transaction and saves the authenticated owner's booking with a price snapshot. Cancellation conditionally changes the owner's confirmed booking to cancelled and restores seats in the same transaction. Unavailable events and repeated or cross-account cancellations are rejected. Failure rolls back both changes. |
+| HTTP and validation | Public health reports `200` when Mongoose is connected and `503` otherwise. The app enforces a 32 KB JSON body limit, checks content type for nonempty request bodies, validates query keys and values, rejects reversed ranges, escapes search terms, and uses a shared JSON error handler. |
+
+### Data and invariants
+
+- `users` stores a unique normalized email, name, password hash excluded from ordinary queries, and `user` or `admin` role.
+- `events` stores a unique uppercase code, name, venue, category, date, integer price in paise, total and available seats, and a soft-delete flag. Supported categories are Concert, Conference, Sports, Theatre, and Other.
+- `bookings` references one user and one event and stores quantity, original per-ticket and total prices in paise, and `confirmed` or `cancelled` status. A user or an event may have many bookings. Booking history populates event details while preserving booked prices.
+- Maintain `availableSeats + confirmedBookedTickets = totalSeats`, with `0 <= availableSeats <= totalSeats`. Derive booking ownership and prices on the server. MongoDB transactions require a replica set.
+- The handover names `event_ticket_booking` as the existing Atlas application database. Its live state was outside this review. Automated integration tests use a local replica set and the separate `eventline_test` database.
+
+### API contract at handover
+
+| Access | Endpoints |
+| --- | --- |
+| Public | `GET /api/health`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/events`, `GET /api/events/search`, `GET /api/events/:id` |
+| Signed-in user | `POST /api/events/:id/book`, `GET /api/bookings/me`, `POST /api/bookings/:id/cancel` (owner only) |
+| Administrator | `POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id`, `POST /api/events/:id/add-seats` |
+
+## Test baseline and evidence
+
+The source inventory contains **290 test cases**. The handover reports a prior full run of **260 passing tests across 40 suites**, then a standalone 30-case error suite with **26 passing, four failing, zero skipped, and zero cancelled**. A passing 290-case regression has yet to be recorded. The documentation handover did not rerun those tests.
+
+| Test file under `backend/tests/` | Cases |
+| --- | ---: |
+| `rules.test.js` | 8 |
+| `database.integration.cjs` | 4 |
+| `auth.integration.cjs` | 33 |
+| `events.integration.cjs` | 51 |
+| `bookings.integration.cjs` | 46 |
+| `authorization.integration.cjs` | 47 |
+| `validation.integration.cjs` | 59 |
+| `health.integration.cjs` | 12 |
+| `errors.integration.cjs` | 30 |
+
+Jest runs the unit tests. The Node.js test runner and Supertest exercise the exported Express app. `backend/tests/setup.js` creates a single-node WiredTiger replica set and scopes database cleanup to the connected local `eventline_test` database. Backend commands include `npm run test:unit`, `npm run test:integration`, `npm test`, and `npm run test:coverage`. Run them from `backend` when implementation is authorized.
+
+### Four known errors to resolve
+
+The existing assertions for these responses live in [backend/tests/errors.integration.cjs](backend/tests/errors.integration.cjs). The current error handler can forward the underlying error message in all four cases.
+
+| Error classification | HTTP status | Required `message` |
+| --- | ---: | --- |
+| Malformed JSON body | 400 | `Malformed JSON request body` |
+| Request body exceeds the parser limit | 413 | `Request body exceeds the allowed size` |
+| Mongoose cast failure for a resource identifier | 400 | `Invalid resource identifier` |
+| Mongoose model validation failure | 400 | `Invalid data` |
+
+Preserve duplicate-record, authentication, authorization, business conflict, and generic `500` responses. Use error classes or structured metadata. Verify the existing tests with the local replica set.
+
+### Historical coverage
+
+These measurements precede the latest additions and come from the handover. The integration coverage scope included test files and omitted some production entry points. Treat them as historical per-file figures, with production-only reporting pending in Step 17.9.6.
+
+| File | Line | Branch | Function |
+| --- | ---: | ---: | ---: |
+| `app.js` | 99.77% | 95.92% | 100% |
+| `models.js` | 100% | 100% | 100% |
+| `rules.js` | 94.84% | 85.71% | 100% |
+
+## Known limitations and discrepancies
+
+- The current README lists integration suites as future work and omits the health route. The suites and route exist in source. Its reference to Atlas integration testing does not describe the automated test setup, which uses the local replica set.
+- The README advises Node.js 22. The inspected workstation has Node.js 24.13.1 and npm 11.1.0. An official supported runtime and CI matrix remain to be verified during deployment preparation.
+- The frontend stores the session in React memory, so a reload clears it. The admin screen uses the public upcoming-events list and requests up to 100 results. Frontend automation, advanced concurrency verification, booking idempotency, and the premium redesign remain pending.
+- The original assessment specification and historical runner output were unavailable in the repository inspection. Test counts were checked against source. Pass counts and coverage percentages above remain historical. The Atlas database name is supplied context, with no live database verification in this handover.
+
+## Latest execution results
+
+The documentation handover verified the independent Git root, `codex-development`, and the `main` recovery reference. It reviewed package scripts, the isolated test setup, API routes, and the four error assertions. The four handover documents are the only change in this milestone. Test, build, database, and deployment results were outside this session's scope. Resume at Step 17.9.5.4 after explicit user authorization.
