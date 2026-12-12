@@ -116,7 +116,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 24 — Advanced frontend architecture
 
-- **Status and dependency** — Pending. Requires the backend phases through Step 23.
+- **Status and dependency** — Complete. The frontend build and isolated browser smoke passed for all existing routes and core workflows.
 - **Objective** — Make the existing React app easier to maintain and test.
 - **Implementation** — Organize components, pages, hooks, services, contexts, and reusable utilities by responsibility. Add suitable error boundaries, loading states, and centralized API integration while preserving the stack and routes.
 - **Acceptance** — Current customer and admin flows still work, and page, data, session, and error responsibilities are clear.

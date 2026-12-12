@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **24 — Advanced frontend architecture**. Steps 17.9.5.4–17.9.8 and Steps 18–23 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **25 — Advanced frontend functionality**. Steps 17.9.5.4–17.9.8 and Steps 18–24 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -19,7 +19,7 @@ The next engineering step is **24 — Advanced frontend architecture**. Steps 17
 | --- | --- |
 | API entry points | `backend/src/server.js` loads configuration, connects MongoDB, initializes Mongoose models, and starts the API. `backend/src/app.js` exports the Express app independently of server startup. `rules.js` provides shared validation and `seed.js` creates administrator accounts. |
 | Backend stack | Node.js, CommonJS JavaScript, Express, Mongoose, MongoDB, `jsonwebtoken`, bcryptjs, CORS, and dotenv. The local API defaults to port `5000` under `/api`. |
-| Frontend stack | React, Vite, React Router, Axios, Tailwind, and custom CSS. `frontend/src/main.jsx` currently contains the app, session context, API client, and pages. Vite's documented development URL is `http://localhost:5173`. The frontend uses `VITE_API_URL` to override the API origin and path. |
+| Frontend stack | React, Vite, React Router, Axios, Tailwind, and custom CSS. `frontend/src/main.jsx` mounts `App.jsx`. Route pages, shared components, session context, the Axios client, and formatting utilities live in separate modules under `frontend/src`. Vite's documented development URL is `http://localhost:5173`. The frontend uses `VITE_API_URL` to override the API origin and path. |
 | Authentication and authorization | Registration creates regular users and hashes passwords with bcrypt cost 12. Login returns an eight-hour HS256 access token. Protected requests verify a Bearer token with a valid user ID and expiration, then reload the user and role from MongoDB. Administrator routes enforce the database role. Booking history and cancellation enforce ownership, and write handlers select allowed fields. |
 | Discovery and administration | The public list and search support name, venue, category, dates, price, and pagination. Results sort by date and ID. Admins can create and update events, add seats, and soft-delete events when no seats are booked. Updates preserve booked seat counts and disallow date changes while seats are booked. |
 | Booking and cancellation | Booking atomically deducts inventory in a transaction and saves the authenticated owner's booking with a price snapshot. An optional user-scoped idempotency key protects booking retries. Cancellation conditionally changes the owner's confirmed booking to cancelled and restores seats in the same transaction. Unavailable events and repeated or cross-account cancellations are rejected. Failure rolls back both changes. |
@@ -190,4 +190,10 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 - Added the OpenAPI 3.0 specification at `backend/openapi.json` for all 13 application operations and documented request and response schemas, authentication, error statuses, filtering, pagination, and the booking lifecycle. The app serves the spec at `/api/openapi.json` and locally hosted Swagger UI at `/api/docs/`. The UI uses neither persistent authorization nor a remote validator. [OpenAPI specification](https://spec.openapis.org/oas/v3.0.4.html) · [Swagger UI Express](https://github.com/scottie1984/swagger-ui-express)
 - Added four contract tests in `backend/tests/openapi.integration.cjs`. They validate the schema with external references disabled, compare it to the registered Express operations, verify the documentation HTML and configuration, and check representative API responses on an isolated replica set. The targeted run passed all four. `npm test` passed 56 unit and 312 integration cases without failures, skips, or cancellations.
 - `npm run test:coverage:gate` passed with 99.58% application line coverage and 99.05% branch coverage. The backend production audit reported zero findings after adding `swagger-ui-express`, and the development audit retained the previously documented 18 moderate entries after adding `@apidevtools/swagger-parser`. The docs were tested over HTTP locally.
-- Checkpoint subject is `docs: publish and verify the Eventline OpenAPI contract (23)`. Next is Step 24.
+- Git checkpoint `248e372`. Next was Step 24.
+
+### Step 24 — Advanced frontend architecture
+
+- Split the React entry point into the application shell, route pages, shared navigation and loading UI, a render error boundary, session context and hook, an Axios service, and formatting utilities. The existing route URLs, API calls, inventory behavior, and visual styling were retained.
+- Frontend `npm test` passed its request contract case, and `npm run build` passed. An isolated Playwright smoke run with existing Chromium visited every app route and verified registration, login, discovery, event details, booking, history, cancellation, admin denial and editing, and the fallback page. Simulating a lost response after a successful booking confirmed that the retry reused the same key, returned the persisted booking, and deducted inventory once. The permanent browser suite remains Step 29.
+- The frontend still stores session state in memory. The verification used disposable fixtures and a temporary local replica set. Checkpoint subject is `refactor: separate the React app by responsibility (24)`. Next is Step 25.
