@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **18 — Advanced concurrency and race-condition testing**. Steps 17.9.5.4–17.9.8 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **19 — Idempotency and duplicate booking prevention**. Steps 17.9.5.4–17.9.8 and Step 18 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -43,7 +43,7 @@ The next engineering step is **18 — Advanced concurrency and race-condition te
 
 ## Test baseline and evidence
 
-The current full **339-case** regression passed at Step 17.9.5.7. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
+The current full **346-case** regression passed at Step 18. The handover reported a prior full run of **260 passing tests across 40 suites**. The initial 30-case error run in this workspace reproduced the handover's **26 passing and four failing** result before the fix.
 
 | Test file under `backend/tests/` | Cases |
 | --- | ---: |
@@ -52,6 +52,7 @@ The current full **339-case** regression passed at Step 17.9.5.7. The handover r
 | `auth.integration.cjs` | 33 |
 | `events.integration.cjs` | 51 |
 | `bookings.integration.cjs` | 46 |
+| `concurrency.integration.cjs` | 7 |
 | `authorization.integration.cjs` | 47 |
 | `validation.integration.cjs` | 59 |
 | `health.integration.cjs` | 12 |
@@ -97,7 +98,7 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - The current README lists integration suites as future work and omits the health route. The suites and route exist in source. Its reference to Atlas integration testing does not describe the automated test setup, which uses the local replica set.
 - The README advises Node.js 22. The inspected workstation has Node.js 24.13.1 and npm 11.1.0. An official supported runtime and CI matrix remain to be verified during deployment preparation.
-- The frontend stores the session in React memory, so a reload clears it. The admin screen uses the public upcoming-events list and requests up to 100 results. Frontend automation, advanced concurrency verification, booking idempotency, and the premium redesign remain pending.
+- The frontend stores the session in React memory, so a reload clears it. The admin screen uses the public upcoming-events list and requests up to 100 results. Frontend automation, booking idempotency, and the premium redesign remain pending.
 - The original assessment specification and historical runner output were unavailable in the repository inspection. Test counts were checked against source. Pass counts and coverage percentages above remain historical. The Atlas database name is supplied context, with no live database verification in this handover.
 
 ## Latest execution results
@@ -142,4 +143,11 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - Ran `npm test`, `npm run test:coverage`, and `npm run test:coverage:gate` on Node.js 24.13.1 with isolated MongoDB 8.3.16. All three exited 0. The regression and reporting commands each passed 55 unit and 284 integration cases. The application gate passed all 284 integration cases. All runs had zero failures, skips, and cancellations.
 - The application gate measured 99.77% line coverage and 98.82% branch coverage. The production report's entry-point limits are documented above. This checkpoint records verification only and adds no new tests or application changes.
-- Checkpoint subject is `docs: record verified backend coverage pipeline (17.9.8)`. Next is Step 18.
+- Git checkpoint `30c5a45`. Next was Step 18.
+
+### Step 18 — Advanced concurrency and race-condition testing
+
+- Added seven cases in `backend/tests/concurrency.integration.cjs`. All seven passed in each of three consecutive isolated runs. `npm test` then passed 55 unit and 291 integration tests with zero failures, skips, or cancellations.
+- Each targeted run admitted one of eight last-seat requests and two of four simultaneous two-ticket requests against five seats. One of four same-booking cancellation requests succeeded. Both requests cancelling separate bookings succeeded. In the mixed races, the cancellation succeeded and the competing booking conflicted, while the booking against a competing capacity reduction succeeded and the admin update conflicted.
+- The assertions verify consistent persisted inventory in either valid mixed-race ordering. The retry test injected one transient write conflict after reserving seats and observed two transaction attempts, one persisted booking, and one deduction. These are scenario-level correctness results from a single-node replica set. Throughput, multi-node failover, and other interleavings were outside the test scope.
+- Verification used `node --test --test-concurrency=1 tests/concurrency.integration.cjs` three times and `npm test`, on Node.js 24.13.1 and isolated MongoDB 8.3.16. No production files changed. Checkpoint subject is `test: verify concurrent booking invariants (18)`. Next is Step 19.

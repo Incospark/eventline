@@ -66,7 +66,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 18 — Advanced concurrency and race-condition testing
 
-- **Status and dependency** — Pending. Requires the backend checkpoint from 17.9.8 and an isolated replica set.
+- **Status and dependency** — Complete. Seven cases passed in each of three isolated runs, followed by a passing 346-case regression.
 - **Objective** — Measure booking and cancellation correctness under simultaneous requests.
 - **Implementation** — Test last-seat competition, oversubscription, concurrent cancellation, booking versus cancellation, booking versus admin updates, and transaction retries. Use explicit coordination where order matters and deterministic assertions for valid outcomes.
 - **Acceptance** — Record actual successful and rejected requests and assert booking counts, statuses, and the inventory invariant. Demonstrate that confirmed quantities stay within capacity across the tested scenarios.
