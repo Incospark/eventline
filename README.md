@@ -25,7 +25,7 @@ cd frontend
 npm install
 npm run dev
 ```
-Open http://localhost:5173. API: http://localhost:5000/api. Frontend can override API via VITE_API_URL. Prices in API are integer paise; UI displays rupees. Login state is in memory and resets on reload.
+Open http://localhost:5173. API: http://localhost:5000/api. The frontend can override the API location with `VITE_API_URL`. The API uses integer paise and the UI displays rupees. The short-lived sign-in session can survive a reload in the same browser tab. Signing out clears it from that tab.
 
 ## API
 

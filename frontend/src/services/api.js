@@ -2,6 +2,7 @@ import axios from 'axios';
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  timeout: 15000,
 });
 
 export function setAccessToken(token) {
@@ -13,5 +14,23 @@ export function setAccessToken(token) {
 }
 
 export function apiMessage(error) {
-  return error.response?.data?.message || error.message;
+  if (!error.response && (error.request || error.code === 'ERR_NETWORK')) {
+    return 'Could not reach Eventline. Check your connection and try again.';
+  }
+  if (error.response?.status === 401 && error.config?.headers?.Authorization) {
+    return 'Your session expired. Sign in again.';
+  }
+  return error.response?.data?.message || error.message || 'Something went wrong. Try again.';
+}
+
+export function onInvalidSession(clearSession) {
+  const interceptor = api.interceptors.response.use(undefined, (error) => {
+    const sent = error.config?.headers?.Authorization;
+    if (error.response?.status === 401 && sent && sent === api.defaults.headers.common.Authorization) {
+      clearSession();
+    }
+    return Promise.reject(error);
+  });
+
+  return () => api.interceptors.response.eject(interceptor);
 }

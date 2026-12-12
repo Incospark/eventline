@@ -1,38 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
+import PageLoading from '../components/PageLoading';
+import Pagination from '../components/Pagination';
+import RetryMessage from '../components/RetryMessage';
 import { useApp } from '../context/AppContext';
+import { usePendingAction } from '../hooks/usePendingAction';
+import { useResource } from '../hooks/useResource';
 import { api } from '../services/api';
 import { categories } from '../utils/event-format';
 
 export default function AdminPage() {
-  const { session, call } = useApp();
-
-  const [items, setItems] = useState([]);
+  const { call, setNotice } = useApp();
+  const [page, setPage] = useState(1);
   const [edit, setEdit] = useState(null);
-
-  // Fetch All Events
-
-  const load = () =>
-    call(async () => {
-      const response = await api.get('/events', {
-        params: {
-          limit: 100,
-        },
-      });
-
-      setItems(response.data.items);
-    });
-
-  useEffect(() => {
-    if (session?.user.role === 'admin') {
-      load();
-    }
-  }, [session]);
-
-  // Admin Authorization Check
-
-  if (session?.user.role !== 'admin') {
-    return <p>Admin access required.</p>;
-  }
+  const { pending, run } = usePendingAction();
+  const load = useCallback(async (signal) => (await api.get('/events', { params: { page }, signal })).data, [page]);
+  const { data, loading, error, refresh } = useResource(load);
+  const items = data?.items ?? [];
 
   // Convert UTC Date Into Local Date Format
 
@@ -47,36 +30,36 @@ export default function AdminPage() {
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    const body = Object.fromEntries(new FormData(event.target));
-
-    body.price = Math.round(Number(body.price) * 100);
-
-    body.totalSeats = Number(body.totalSeats);
-
-    body.date = new Date(body.date).toISOString();
-
-    call(async () => {
+    const form = event.currentTarget;
+    const body = Object.fromEntries(new FormData(form));
+    run(() => call(async () => {
+      body.price = Math.round(Number(body.price) * 100);
+      body.totalSeats = Number(body.totalSeats);
+      body.date = edit && body.date === local(edit.date) ? edit.date : new Date(body.date).toISOString();
       if (edit) {
         await api.put(`/events/${edit._id}`, body);
       } else {
         await api.post('/events', body);
+        form.reset();
       }
 
       setEdit(null);
-
-      await load();
-    });
+      setNotice(edit ? 'Event updated' : 'Event created');
+      refresh();
+    }));
   };
 
   // Delete Event
 
   const handleDelete = (eventId) => {
-    if (confirm('Delete event?')) {
-      call(async () => {
+    if (!pending && confirm('Delete event?')) {
+      run(() => call(async () => {
         await api.delete(`/events/${eventId}`);
-
-        await load();
-      });
+        if (edit?._id === eventId) setEdit(null);
+        if (items.length === 1 && page > 1) setPage(page - 1);
+        else refresh();
+        setNotice('Event deleted');
+      }));
     }
   };
 
@@ -87,13 +70,14 @@ export default function AdminPage() {
 
     const seats = Number(new FormData(submitEvent.target).get('seats'));
 
-    call(async () => {
+    run(() => call(async () => {
       await api.post(`/events/${eventId}/add-seats`, {
         seats,
       });
 
-      await load();
-    });
+      refresh();
+      setNotice('Seats added');
+    }));
   };
 
   return (
@@ -165,18 +149,22 @@ export default function AdminPage() {
 
         {/* Submit Button */}
 
-        <button>{edit ? 'Save changes' : 'Create event'}</button>
+        <button disabled={pending}>{edit ? 'Save changes' : 'Create event'}</button>
 
         {/* Cancel Editing */}
 
         {edit && (
-          <button type="button" onClick={() => setEdit(null)}>
+          <button type="button" disabled={pending} onClick={() => setEdit(null)}>
             Cancel edit
           </button>
         )}
       </form>
 
       {/* Existing Events */}
+
+      {loading && <PageLoading>Loading upcoming events…</PageLoading>}
+      {error && <RetryMessage error={error} retry={refresh} />}
+      {data && !items.length && <p>No upcoming events.</p>}
 
       {items.map((event) => (
         <article
@@ -191,11 +179,11 @@ export default function AdminPage() {
 
           {/* Edit Event */}
 
-          <button onClick={() => setEdit(event)}>Edit</button>
+          <button type="button" disabled={pending} onClick={() => setEdit(event)}>Edit</button>
 
           {/* Delete Event */}
 
-          <button onClick={() => handleDelete(event._id)}>Delete</button>
+          <button type="button" disabled={pending} onClick={() => handleDelete(event._id)}>Delete</button>
 
           {/* Add Seats Form */}
 
@@ -203,12 +191,13 @@ export default function AdminPage() {
             className="flex gap-2"
             onSubmit={(submitEvent) => handleAddSeats(submitEvent, event._id)}
           >
-            <input className="w-24" name="seats" type="number" min="1" required />
+            <input className="w-24" name="seats" aria-label={`Seats to add for ${event.name}`} type="number" min="1" required />
 
-            <button>Add seats</button>
+            <button disabled={pending}>Add seats</button>
           </form>
         </article>
       ))}
+      <Pagination page={page} limit={data?.limit ?? 20} total={data?.total ?? 0} onPage={setPage} loading={loading} />
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The next engineering step is **25 — Advanced frontend functionality**. Steps 17.9.5.4–17.9.8 and Steps 18–24 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
+The next engineering step is **26 — Ultra-premium UI/UX redesign**. Steps 17.9.5.4–17.9.8 and Steps 18–25 are complete. Steps 1–16, 17.1–17.8, 17.9.1–17.9.4, and 17.9.5.1–17.9.5.3 were recorded as complete in the handover history.
 
 | Repository item | State |
 | --- | --- |
@@ -101,7 +101,7 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - The current README lists some existing integration suites as future work. Its reference to Atlas integration testing does not describe the automated test setup, which uses the local replica set.
 - The README advises Node.js 22. The inspected workstation has Node.js 24.13.1 and npm 11.1.0. An official supported runtime and CI matrix remain to be verified during deployment preparation.
-- The frontend stores the session in React memory, so a reload clears it. The admin screen uses the public upcoming-events list and requests up to 100 results. Browser automation and the premium redesign remain pending.
+- The frontend persists the short-lived Bearer session in same-tab session storage. The token is accessible to scripts running on the frontend origin. The admin screen pages through upcoming events using the public API. The permanent browser suite and premium redesign remain pending.
 - Login and registration quotas are local to each API process. A multi-instance deployment needs shared throttling and an explicit trusted-proxy policy. Sign-out clears the frontend token and the server continues to enforce its eight-hour expiration and current database permissions. Server-side token revocation, MFA, and centralized authentication telemetry remain outside the current implementation. The established duplicate-registration `409` remains observable.
 - The latest production audits reported zero findings. The backend development audit reported 18 moderate dependency entries associated with the Jest and minimatch tree. The published Jest version was already installed and the audit proposed a downgrade with a breaking-change flag. This development-only finding remains open. [minimatch advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
 - The original assessment specification and historical runner output were unavailable in the repository inspection. Test counts were checked against source. Pass counts and coverage percentages above remain historical. The Atlas database name is supplied context, with no live database verification in this handover.
@@ -196,4 +196,10 @@ From `backend`, `npm run test:coverage` runs Jest and Node.js coverage separatel
 
 - Split the React entry point into the application shell, route pages, shared navigation and loading UI, a render error boundary, session context and hook, an Axios service, and formatting utilities. The existing route URLs, API calls, inventory behavior, and visual styling were retained.
 - Frontend `npm test` passed its request contract case, and `npm run build` passed. An isolated Playwright smoke run with existing Chromium visited every app route and verified registration, login, discovery, event details, booking, history, cancellation, admin denial and editing, and the fallback page. Simulating a lost response after a successful booking confirmed that the retry reused the same key, returned the persisted booking, and deducted inventory once. The permanent browser suite remains Step 29.
-- The frontend still stores session state in memory. The verification used disposable fixtures and a temporary local replica set. Checkpoint subject is `refactor: separate the React app by responsibility (24)`. Next is Step 25.
+- Verification used disposable fixtures and a temporary local replica set. Git checkpoint `740c69d`. Next was Step 25.
+
+### Step 25 — Advanced frontend functionality
+
+- Added same-tab session restoration, expiry handling on the client and on protected API `401` responses, route guards with internal return paths, network timeout handling, cancellable reads, and retry, loading, and empty states. The API still enforces user roles, token validity, and booking ownership. Discovery uses the response page size, and the admin list now supports pagination.
+- Updated auth, booking, cancellation, and admin actions to guard in-flight submissions. Booking preserves the idempotency key for an uncertain retry in the mounted detail page. Admin edits preserve the original event timestamp if the displayed date field is unchanged. These changes are in `frontend/src` and add two session tests in `frontend/tests/session.test.js`.
+- Frontend `npm test` passed all three cases and `npm run build` passed. An isolated Playwright/Chromium smoke run verified the core flows, simulated a lost booking response, restored the session after reload, handled a protected `401`, and exercised admin pagination, editing, seat increases, and deletion. Backend production code was untouched. Checkpoint subject is `feat: make customer and admin workflows resilient (25)`. Next is Step 26.

@@ -1,7 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useState, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PageLoading from '../components/PageLoading';
+import RetryMessage from '../components/RetryMessage';
 import { useApp } from '../context/AppContext';
+import { usePendingAction } from '../hooks/usePendingAction';
+import { useResource } from '../hooks/useResource';
 import { api } from '../services/api';
 import { money } from '../utils/event-format';
 
@@ -10,60 +13,44 @@ export default function EventPage() {
 
   const { call, session, setNotice } = useApp();
 
-  const [event, setEvent] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [booking, setBooking] = useState(false);
-  const bookingInFlight = useRef(false);
+  const { pending: booking, run } = usePendingAction();
   const lastAttempt = useRef(null);
-
-  // Fetch Individual Event Details
-
-  const load = () =>
-    call(async () => {
-      const response = await api.get(`/events/${id}`);
-
-      setEvent(response.data);
-    });
-
-  useEffect(() => {
-    load();
+  const load = useCallback(async (signal) => {
+    return (await api.get(`/events/${id}`, { signal })).data;
   }, [id]);
+  const { data: event, loading, error, refresh } = useResource(load);
+  const user = session?.user.id;
+  const previous = lastAttempt.current;
+  const canRetry = previous?.user === user && previous?.event === id && previous?.quantity === quantity;
 
   // Handle Ticket Booking
 
   const handleBooking = async (submitEvent) => {
     submitEvent.preventDefault();
-    if (!session || bookingInFlight.current) return;
+    if (!user) return;
 
-    const user = session.user.id;
-    const previous = lastAttempt.current;
-    const sameRequest = previous?.user === user && previous.event === id && previous.quantity === quantity;
-    bookingInFlight.current = true;
-    setBooking(true);
-
-    try {
-      await call(async () => {
-        const key = sameRequest ? previous.key : crypto.randomUUID();
-        lastAttempt.current = { user, event: id, quantity, key };
-        await api.post(`/events/${id}/book`, { tickets: quantity }, {
-          headers: { 'Idempotency-Key': key },
-        });
-        lastAttempt.current = null;
-
-        await load();
-        setNotice('Booking confirmed');
+    await run(() => call(async () => {
+      const key = canRetry ? previous.key : crypto.randomUUID();
+      lastAttempt.current = { user, event: id, quantity, key };
+      const { data } = await api.post(`/events/${id}/book`, { tickets: quantity }, {
+        headers: { 'Idempotency-Key': key },
       });
-    } finally {
-      bookingInFlight.current = false;
-      setBooking(false);
-    }
+      lastAttempt.current = null;
+      refresh();
+      setNotice(data.status === 'cancelled' ? 'This booking was already cancelled.' : 'Booking confirmed');
+    }));
   };
 
   // Loading State
 
-  if (!event) {
+  if (loading) {
     return <PageLoading>Loading event…</PageLoading>;
   }
+  if (error) return <RetryMessage error={error} retry={refresh} />;
+
+  const available = Number.isInteger(quantity) && quantity > 0 && quantity <= event.availableSeats &&
+    new Date(event.date) > new Date();
 
   return (
     <section className="bg-white p-6 rounded-xl grid gap-4">
@@ -92,9 +79,10 @@ export default function EventPage() {
             <input
               type="number"
               min="1"
-              max={event.availableSeats}
+              max={canRetry ? Math.max(event.availableSeats, quantity) : event.availableSeats}
               value={quantity}
               disabled={booking}
+              required
               onChange={(inputEvent) => setQuantity(Number(inputEvent.target.value))}
             />
           </label>
@@ -103,12 +91,12 @@ export default function EventPage() {
 
           <p>Total: {money(quantity * event.price)}</p>
 
-          <button disabled={booking || !event.availableSeats || new Date(event.date) <= new Date()}>
+          <button disabled={booking || (!available && !canRetry)}>
             {booking ? 'Confirming…' : 'Confirm booking'}
           </button>
         </form>
       ) : (
-        <Link to="/login">Login to book</Link>
+        <Link to="/login" state={{ returnTo: `/events/${id}` }}>Login to book</Link>
       )}
     </section>
   );

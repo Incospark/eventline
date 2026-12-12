@@ -1,39 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageLoading from '../components/PageLoading';
-import { useApp } from '../context/AppContext';
+import Pagination from '../components/Pagination';
+import RetryMessage from '../components/RetryMessage';
+import { useResource } from '../hooks/useResource';
 import { api } from '../services/api';
 import { eventFilters } from '../event-filters';
 import { categories, money } from '../utils/event-format';
 
 export default function EventsPage() {
-  const { call } = useApp();
-
-  const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
   const [filters, setFilters] = useState({});
-  const [loading, setLoading] = useState(true);
-
-  // Fetch Events From Backend
-
-  useEffect(() => {
-    setLoading(true);
-
-    call(async () => {
-      const { data } = await api.get('/events', {
-        params: {
-          ...filters,
-          page,
-        },
-      });
-
-      setItems(data.items);
-      setTotal(data.total);
-    }).finally(() => {
-      setLoading(false);
-    });
+  const load = useCallback(async (signal) => {
+    const { data } = await api.get('/events', { params: { ...filters, page }, signal });
+    return data;
   }, [filters, page]);
+  const { data, loading, error, refresh } = useResource(load);
+  const items = data?.items ?? [];
 
   // Handle Search and Filters
 
@@ -92,6 +75,8 @@ export default function EventsPage() {
 
       {loading ? (
         <PageLoading>Loading events…</PageLoading>
+      ) : error ? (
+        <RetryMessage error={error} retry={refresh} />
       ) : items.length === 0 ? (
         <p>No events found.</p>
       ) : (
@@ -130,17 +115,7 @@ export default function EventsPage() {
 
       {/* Pagination */}
 
-      <div className="flex gap-3 mt-5">
-        <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-          Previous
-        </button>
-
-        <span>Page {page}</span>
-
-        <button disabled={page * 20 >= total} onClick={() => setPage(page + 1)}>
-          Next
-        </button>
-      </div>
+      <Pagination page={page} limit={data?.limit ?? 20} total={data?.total ?? 0} onPage={setPage} loading={loading} />
     </>
   );
 }

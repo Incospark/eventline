@@ -124,7 +124,7 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 
 ### Step 25 — Advanced frontend functionality
 
-- **Status and dependency** — Pending. Requires Step 24 and the API contracts through Step 23.
+- **Status and dependency** — Complete. Session restoration and expiry, an interrupted booking retry, pagination, and admin actions passed isolated browser verification.
 - **Objective** — Make customer and administrator workflows resilient to ordinary failures.
 - **Implementation** — Improve session handling and route protection, centralized API errors, search and pagination, booking and cancellation interactions, admin forms, loading and empty states, and duplicate submission handling. Handle network failures and expired sessions.
 - **Acceptance** — Core flows and failure states give actionable feedback. Protected routes behave consistently, strict API contracts are respected, and booking retries use the backend idempotency contract.

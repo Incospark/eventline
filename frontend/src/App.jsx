@@ -1,6 +1,7 @@
 import React from 'react';
 import { Route, Routes } from 'react-router-dom';
 import SiteNav from './components/SiteNav';
+import RequireSession from './components/RequireSession';
 import { AppProvider, useApp } from './context/AppContext';
 import AdminPage from './pages/AdminPage';
 import AuthPage from './pages/AuthPage';
@@ -21,8 +22,12 @@ function Shell() {
           <Route path="/login" element={<AuthPage key="login" />} />
           <Route path="/register" element={<AuthPage key="register" register />} />
           <Route path="/events/:id" element={<EventPage />} />
-          <Route path="/bookings" element={<BookingsPage />} />
-          <Route path="/admin" element={<AdminPage />} />
+          <Route element={<RequireSession />}>
+            <Route path="/bookings" element={<BookingsPage />} />
+          </Route>
+          <Route element={<RequireSession admin />}>
+            <Route path="/admin" element={<AdminPage />} />
+          </Route>
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
       </main>

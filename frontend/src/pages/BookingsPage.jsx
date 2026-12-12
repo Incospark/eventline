@@ -1,44 +1,24 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import PageLoading from '../components/PageLoading';
+import RetryMessage from '../components/RetryMessage';
 import { useApp } from '../context/AppContext';
+import { usePendingAction } from '../hooks/usePendingAction';
+import { useResource } from '../hooks/useResource';
 import { api } from '../services/api';
 import { money } from '../utils/event-format';
 
+const load = async (signal) => (await api.get('/bookings/me', { signal })).data;
+
 export default function BookingsPage() {
-  const { session, call } = useApp();
+  const { call, setNotice } = useApp();
+  const { pending, run } = usePendingAction();
+  const { data: items, loading, error, refresh } = useResource(load);
 
-  const [items, setItems] = useState([]);
-
-  // Fetch Customer Bookings
-
-  const load = () =>
-    call(async () => {
-      const response = await api.get('/bookings/me');
-
-      setItems(response.data);
-    });
-
-  useEffect(() => {
-    if (session) {
-      load();
-    }
-  }, [session]);
-
-  // Cancel Booking
-
-  const handleCancel = (bookingId) => {
-    call(async () => {
-      await api.post(`/bookings/${bookingId}/cancel`);
-
-      await load();
-    });
-  };
-
-  // Authentication Check
-
-  if (!session) {
-    return <Link to="/login">Login first</Link>;
-  }
+  const handleCancel = (bookingId) => run(() => call(async () => {
+    await api.post(`/bookings/${bookingId}/cancel`);
+    refresh();
+    setNotice('Booking cancelled');
+  }));
 
   return (
     <>
@@ -46,17 +26,17 @@ export default function BookingsPage() {
 
       {/* Empty Booking State */}
 
-      {!items.length && <p>No bookings yet.</p>}
+      {loading && <PageLoading>Loading bookings…</PageLoading>}
+      {error && <RetryMessage error={error} retry={refresh} />}
+      {items?.length === 0 && <p>No bookings yet.</p>}
 
       {/* Booking History */}
 
-      {items.map((booking) => (
+      {items?.map((booking) => (
         <article key={booking._id} className="bg-white p-5 rounded-xl mb-3">
-          <h2 className="font-bold">{booking.event?.name}</h2>
+          <h2 className="font-bold">{booking.event?.name ?? 'Event unavailable'}</h2>
 
-          <p>
-            {booking.event?.venue} · {new Date(booking.event?.date).toLocaleString()}
-          </p>
+          {booking.event && <p>{booking.event.venue} · {new Date(booking.event.date).toLocaleString()}</p>}
 
           <p>
             {booking.tickets} tickets · {money(booking.totalPrice)} · {booking.status}
@@ -67,7 +47,7 @@ export default function BookingsPage() {
           {/* Cancellation Availability */}
 
           {booking.status === 'confirmed' && new Date(booking.event?.date) > new Date() && (
-            <button onClick={() => handleCancel(booking._id)}>Cancel</button>
+            <button type="button" disabled={pending} onClick={() => handleCancel(booking._id)}>Cancel</button>
           )}
         </article>
       ))}
