@@ -1,0 +1,725 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================
+   1. GLOBAL THEME
+   ========================================================== */
+
+:root {
+  --background: #f5f5f7;
+  --surface: #ffffff;
+  --text-primary: #1d1d1f;
+  --text-secondary: #6e6e73;
+
+  --primary: #0071e3;
+  --primary-hover: #0077ed;
+
+  --border: rgba(0, 0, 0, 0.09);
+
+  --shadow-small: 0 4px 15px rgba(0, 0, 0, 0.04);
+  --shadow-medium: 0 12px 35px rgba(0, 0, 0, 0.08);
+  --shadow-large: 0 25px 60px rgba(0, 0, 0, 0.12);
+
+  --radius-small: 12px;
+  --radius-medium: 20px;
+  --radius-large: 28px;
+
+  --transition: 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ==========================================================
+   2. GLOBAL RESET
+   ========================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  color: var(--text-primary);
+
+  background:
+    radial-gradient(ellipse at 10% 10%, rgba(0, 113, 227, 0.07), transparent 40%),
+    radial-gradient(ellipse at 90% 20%, rgba(139, 92, 246, 0.07), transparent 40%),
+    var(--background);
+
+  background-attachment: fixed;
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: #0071e3;
+  color: white;
+}
+
+/* ==========================================================
+   3. NAVIGATION BAR
+   ========================================================== */
+
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  min-height: 72px;
+
+  padding: 14px clamp(20px, 5vw, 80px) !important;
+
+  background: rgba(255, 255, 255, 0.78) !important;
+
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+
+  border-bottom: 1px solid var(--border) !important;
+
+  box-shadow: var(--shadow-small);
+}
+
+nav a {
+  position: relative;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  color: var(--text-primary);
+
+  transition: var(--transition);
+}
+
+nav a:hover {
+  color: var(--primary);
+}
+
+nav a:first-child {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+
+  margin-right: 24px;
+
+  background: linear-gradient(120deg, #0071e3, #635bff, #9333ea);
+
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+nav button {
+  margin-left: auto;
+}
+
+/* ==========================================================
+   4. MAIN PAGE LAYOUT
+   ========================================================== */
+
+main {
+  width: 100%;
+
+  max-width: 1440px !important;
+
+  padding: 48px clamp(20px, 4vw, 60px) !important;
+
+  animation: pageEnter 0.5s ease both;
+}
+
+/* ==========================================================
+   5. TYPOGRAPHY
+   ========================================================== */
+
+h1 {
+  font-size: clamp(32px, 5vw, 60px) !important;
+
+  font-weight: 750 !important;
+
+  letter-spacing: -0.045em;
+
+  line-height: 1.12;
+
+  margin-bottom: 32px !important;
+}
+
+h2 {
+  font-weight: 700 !important;
+
+  letter-spacing: -0.025em;
+
+  line-height: 1.3;
+}
+
+p {
+  line-height: 1.65;
+}
+
+a {
+  color: var(--primary);
+
+  font-weight: 600;
+
+  text-decoration: none;
+
+  transition: var(--transition);
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+/* ==========================================================
+   6. INPUT FIELDS
+   ========================================================== */
+
+input,
+select {
+  width: 100%;
+  min-width: 0;
+
+  min-height: 48px;
+
+  padding: 12px 15px;
+
+  color: var(--text-primary);
+
+  background: #f8f9fb;
+
+  border: 1px solid var(--border);
+
+  border-radius: var(--radius-small);
+
+  outline: none;
+
+  font-size: 14px;
+
+  transition: var(--transition);
+}
+
+input:hover,
+select:hover {
+  border-color: rgba(0, 113, 227, 0.35);
+}
+
+input:focus,
+select:focus {
+  background: white;
+
+  border-color: var(--primary);
+
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.12);
+}
+
+input::placeholder {
+  color: #86868b;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  color: var(--text-secondary);
+}
+
+/* ==========================================================
+   7. PREMIUM BUTTONS
+   ========================================================== */
+
+button {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+
+  padding: 12px 22px;
+
+  color: white;
+
+  background: linear-gradient(135deg, #0071e3, #005ac1);
+
+  border: none;
+
+  border-radius: 14px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  box-shadow: 0 5px 15px rgba(0, 113, 227, 0.18);
+
+  transition: var(--transition);
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+
+  background: linear-gradient(135deg, #1689ff, #0064d6);
+
+  box-shadow: 0 10px 25px rgba(0, 113, 227, 0.25);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(0, 113, 227, 0.45);
+
+  outline-offset: 4px;
+}
+
+button:disabled {
+  opacity: 0.4;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+/* ==========================================================
+   8. SEARCH AND FILTER SECTION
+   ========================================================== */
+
+main > form.flex {
+  display: grid !important;
+
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+
+  align-items: end;
+
+  gap: 14px !important;
+
+  padding: 24px;
+
+  margin-bottom: 40px !important;
+
+  background: rgba(255, 255, 255, 0.85);
+
+  backdrop-filter: blur(20px);
+
+  border: 1px solid var(--border);
+
+  border-radius: var(--radius-large);
+
+  box-shadow: var(--shadow-medium);
+}
+
+main > form.flex button {
+  min-height: 48px;
+}
+
+/* ==========================================================
+   9. EVENT CARDS
+   ========================================================== */
+
+article {
+  position: relative;
+
+  background: var(--surface);
+
+  border: 1px solid var(--border);
+
+  border-radius: var(--radius-medium) !important;
+
+  box-shadow: var(--shadow-small);
+
+  transition: var(--transition);
+
+  animation: cardEnter 0.5s ease both;
+}
+
+article:hover {
+  transform: translateY(-5px);
+
+  box-shadow: var(--shadow-large);
+}
+
+article .bg-indigo-950 {
+  position: relative;
+
+  display: flex;
+  align-items: flex-end;
+
+  min-height: 190px;
+
+  padding: 26px !important;
+
+  overflow: hidden;
+
+  isolation: isolate;
+
+  background: linear-gradient(135deg, #061b39, #1455a5, #7145d6) !important;
+
+  font-size: 24px;
+
+  font-weight: 650;
+
+  letter-spacing: -0.5px;
+}
+
+article .bg-indigo-950::before {
+  content: '';
+
+  position: absolute;
+
+  z-index: -1;
+
+  width: 230px;
+  height: 230px;
+
+  right: -40px;
+  top: -80px;
+
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.13);
+}
+
+article .bg-indigo-950::after {
+  content: '';
+
+  position: absolute;
+
+  z-index: -1;
+
+  width: 170px;
+  height: 170px;
+
+  right: 65px;
+  top: 45px;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  border-radius: 50%;
+}
+
+article h2 {
+  font-size: 21px;
+}
+
+article p {
+  color: var(--text-secondary);
+
+  font-size: 14px;
+}
+
+article a {
+  display: inline-flex;
+
+  align-items: center;
+
+  width: fit-content;
+
+  padding: 10px 0;
+}
+
+article a::after {
+  content: ' →';
+
+  margin-left: 8px;
+
+  transition: var(--transition);
+}
+
+article a:hover::after {
+  transform: translateX(5px);
+}
+
+article:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+article:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+article:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+/* ==========================================================
+   10. AUTHENTICATION FORMS
+   ========================================================== */
+
+form.max-w-md {
+  max-width: 460px !important;
+
+  margin-top: 40px;
+
+  padding: 40px !important;
+
+  background: rgba(255, 255, 255, 0.95);
+
+  border: 1px solid var(--border);
+
+  border-radius: var(--radius-large) !important;
+
+  box-shadow: var(--shadow-large);
+}
+
+form.max-w-md h1 {
+  font-size: 34px !important;
+
+  margin-bottom: 12px !important;
+}
+
+form.max-w-md button {
+  width: 100%;
+
+  min-height: 50px;
+
+  margin-top: 8px;
+}
+
+/* ==========================================================
+   11. EVENT DETAILS PAGE
+   ========================================================== */
+
+main > section {
+  padding: clamp(24px, 5vw, 60px) !important;
+
+  border: 1px solid var(--border);
+
+  border-radius: var(--radius-large) !important;
+
+  box-shadow: var(--shadow-medium);
+}
+
+main > section h1 {
+  font-size: clamp(30px, 4vw, 48px) !important;
+
+  margin-bottom: 8px !important;
+}
+
+main > section form {
+  max-width: 500px;
+
+  margin-top: 16px;
+}
+
+main > section form button {
+  min-height: 52px;
+}
+
+/* ==========================================================
+   12. ADMIN DASHBOARD
+   ========================================================== */
+
+main > form.grid {
+  padding: 30px !important;
+
+  border: 1px solid var(--border);
+
+  border-radius: var(--radius-large) !important;
+
+  box-shadow: var(--shadow-medium);
+}
+
+main > article {
+  padding: 24px !important;
+}
+
+article form {
+  align-items: center;
+}
+
+article form input {
+  width: 100px;
+}
+
+/* ==========================================================
+   13. NOTIFICATIONS
+   ========================================================== */
+
+[role='status'] {
+  padding: 16px 22px !important;
+
+  margin-bottom: 24px !important;
+
+  color: #0056a8;
+
+  background: #eaf4ff !important;
+
+  border: 1px solid rgba(0, 113, 227, 0.2) !important;
+
+  border-radius: 16px !important;
+
+  box-shadow: var(--shadow-small);
+
+  animation: notificationEnter 0.3s ease both;
+}
+
+/* ==========================================================
+   14. PAGINATION
+   ========================================================== */
+
+main > div.flex {
+  align-items: center;
+
+  justify-content: center;
+
+  margin-top: 40px !important;
+}
+
+main > div.flex span {
+  color: var(--text-secondary);
+
+  font-size: 14px;
+
+  font-weight: 600;
+}
+
+/* ==========================================================
+   15. ANIMATIONS
+   ========================================================== */
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes notificationEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================
+   16. CUSTOM SCROLLBAR
+   ========================================================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5f5f7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b8b8bd;
+
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #86868b;
+}
+
+/* ==========================================================
+   17. RESPONSIVE DESIGN
+   ========================================================== */
+
+@media (max-width: 768px) {
+  nav {
+    padding: 14px 18px !important;
+
+    gap: 16px !important;
+  }
+
+  nav a:first-child {
+    margin-right: 0;
+
+    font-size: 23px;
+  }
+
+  nav button {
+    margin-left: 0;
+  }
+
+  main {
+    padding: 28px 18px !important;
+  }
+
+  main > form.flex {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    padding: 18px;
+  }
+
+  article .bg-indigo-950 {
+    min-height: 160px;
+  }
+
+  form.max-w-md {
+    margin-top: 20px;
+
+    padding: 28px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  main > form.flex {
+    grid-template-columns: 1fr;
+  }
+
+  nav a {
+    font-size: 13px;
+  }
+
+  button {
+    padding: 11px 16px;
+  }
+
+  main > form.grid {
+    padding: 20px !important;
+  }
+}
+
+/* ==========================================================
+   18. ACCESSIBILITY
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+
+    transition-duration: 0.01ms !important;
+
+    scroll-behavior: auto !important;
+  }
+}

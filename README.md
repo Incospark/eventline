@@ -1,0 +1,44 @@
+# Eventline — Event Ticket Booking System
+
+AI-generated starter implementation, not a verified assessment submission. Original assessment specification was not supplied; requirements are based on the provided planning conversation.
+
+## Setup (Windows / VS Code)
+Install Node.js 22 and create a MongoDB Atlas database user and network access rule. Transactions require Atlas or a replica set; standalone MongoDB will not work for booking.
+
+Open the extracted folder in VS Code. In terminal 1:
+
+```powershell
+cd backend
+npm install
+Copy-Item .env.example .env
+```
+Edit `.env` with your Atlas connection string, random JWT secret (32+ characters), and admin credentials. Never commit `.env`.
+
+```powershell
+npm run seed:admin
+npm test
+npm run dev
+```
+In terminal 2:
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Open http://localhost:5173. API: http://localhost:5000/api. Frontend can override API via VITE_API_URL. Prices in API are integer paise; UI displays rupees. Login state is in memory and resets on reload.
+
+## API
+- POST /api/auth/register, /login (under /api/auth)
+- GET /api/events, /api/events/search, /api/events/:id
+- POST /api/events; PUT and DELETE /api/events/:id (admin)
+- POST /api/events/:id/book with `{ "tickets": 2 }` (authenticated)
+- POST /api/events/:id/add-seats with `{ "seats": 5 }` (admin)
+- GET /api/bookings/me; POST /api/bookings/:id/cancel (authenticated)
+
+Send Authorization: Bearer TOKEN. Event creation/update fields: code, name, venue, category, date (ISO timestamp), price (paise), totalSeats. Deletion is soft deletion to retain history. Date changes and capacity reductions conflicting with confirmed bookings are rejected.
+
+## Verification still required
+Run dependency installation, frontend build, backend tests and Atlas integration tests. Unit tests currently cover numeric/date validation only. Add Supertest integration tests for authentication, event CRUD, concurrent bookings/cancellations, rollback, authorization, filters and frontend tests. Verify timezone boundaries, rate limiting, validation, accessibility and all assessment-specific rules. No real database or browser test results are claimed. Admin list currently shows upcoming events only. No deployment or screenshots included.
+
+## My AI Usage
+ChatGPT generated this initial implementation and documentation. This is not evidence of test-first development. Add your actual review, fixes, test results and personal reflection. Preserve actual AI conversation exports in prompts/ after checking for secrets. Do not fabricate RED/GREEN commits; use genuine failing tests before implementing subsequent fixes and features. Check the original assessment AI policy before submitting.

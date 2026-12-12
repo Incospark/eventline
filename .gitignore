@@ -1,0 +1,56 @@
+# Dependencies and generated output
+node_modules/
+coverage/
+dist/
+build/
+
+# Local environment configuration
+.env
+.env.*
+*.env
+*.env.*
+.envrc
+!.env.example
+!.env.*.example
+!*.env.example
+!*.env.*.example
+
+# Logs and temporary files
+logs/
+*.log
+.cache/
+tmp/
+temp/
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*~
+
+# Private keys and credential stores
+*.key
+*.pem
+*.p8
+*.p12
+*.pfx
+*.ppk
+*.jks
+*.keystore
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+.ssh/
+.gnupg/
+.aws/
+.npmrc
+.netrc
+_netrc
+.secrets/
+secrets.*
+credentials.*
+*.credentials
+service-account*.json
+*serviceAccountKey*.json
+application_default_credentials.json
