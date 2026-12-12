@@ -1,6 +1,7 @@
-require('dotenv').config();
+if (process.env.NODE_ENV !== 'production') require('dotenv').config();
 const path = require('node:path');
 const mongoose = require('mongoose');
+const { verifyDatabaseTarget } = require('./database-target');
 
 async function start() {
   const { JWT_SECRET: secret, MONGODB_URI: uri } = process.env;
@@ -19,7 +20,10 @@ async function start() {
   }
 
   try {
-    await mongoose.connect(uri);
+    if (process.env.NODE_ENV === 'production') {
+      verifyDatabaseTarget(uri, process.env.EVENTLINE_DATABASE_NAME);
+    }
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
     await Promise.all(Object.values(require('./models')).map((model) => model.init()));
     const app = process.env.SERVE_FRONTEND === '1'
       ? require('./delivery').deliverFrontend(path.resolve(__dirname, '../../frontend/dist'))

@@ -13,6 +13,8 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      MONGOMS_DISABLE_POSTINSTALL: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,8 +28,8 @@ jobs:
             frontend/package-lock.json
       - name: Install locked dependencies
         run: |
-          npm ci --prefix backend
-          npm ci --prefix frontend
+          npm ci --prefix backend --include=dev
+          npm ci --prefix frontend --include=dev
       - name: Audit production dependencies
         run: |
           npm --prefix backend audit --omit=dev --audit-level=moderate
@@ -49,4 +51,4 @@ jobs:
         env:
           EVENTLINE_E2E_PRODUCTION: '1'
           PLAYWRIGHT_BROWSERS_PATH: '0'
-        run: npm --prefix frontend run test:e2e
+        run: npm --prefix frontend run test:e2e -- --reporter=list,github

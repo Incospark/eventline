@@ -30,6 +30,13 @@ temp/
 *.bak
 *~
 
+# MongoDB files if a local database is configured under this checkout
+*.bson
+*.wt
+WiredTiger*
+mongod.lock
+diagnostic.data/
+
 # Private keys and credential stores
 *.key
 *.pem

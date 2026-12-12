@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: eventline
+    runtime: node
+    plan: free
+    branch: codex-development
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --prefix backend --omit=dev && npm ci --prefix frontend --include=dev && npm --prefix frontend run build
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: SERVE_FRONTEND
+        value: '1'
+      - key: EVENTLINE_DATABASE_NAME
+        value: eventline_release
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false

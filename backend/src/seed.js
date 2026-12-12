@@ -1,7 +1,7 @@
-require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const { User } = require('./models');
+const { verifyDatabaseTarget } = require('./database-target');
 
 async function seedAdmin() {
   const { ADMIN_EMAIL, ADMIN_PASSWORD, MONGODB_URI } = process.env;
@@ -15,7 +15,8 @@ async function seedAdmin() {
   }
 
   try {
-    await mongoose.connect(MONGODB_URI);
+    verifyDatabaseTarget(MONGODB_URI, process.env.EVENTLINE_DATABASE_NAME);
+    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
     await User.init();
     const email = ADMIN_EMAIL.trim().toLowerCase();
     if (await User.exists({ email })) {

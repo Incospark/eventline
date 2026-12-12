@@ -87,6 +87,7 @@ test('startup and seeding report configuration failures without database diagnos
     SystemRoot: process.env.SystemRoot,
     PATH: process.env.PATH,
     MONGODB_URI: 'synthetic malformed MongoDB connection value',
+    EVENTLINE_DATABASE_NAME: 'eventline_release_fixture',
     JWT_SECRET: 'synthetic test secret usable only in this fixture',
     ADMIN_EMAIL: 'admin@security.example.test',
     ADMIN_PASSWORD: 'Synthetic test password',
@@ -107,5 +108,41 @@ test('startup and seeding report configuration failures without database diagnos
     assert.equal(result.status, 1);
     assert.equal(result.stderr.trim(), expected);
     assert.equal(result.stdout, '');
+  }
+});
+
+test('production startup and admin seeding reject unsafe targets before connecting', () => {
+  const env = {
+    SystemRoot: process.env.SystemRoot,
+    PATH: process.env.PATH,
+    NODE_ENV: 'production',
+    JWT_SECRET: 'synthetic test secret usable only in this fixture',
+    ADMIN_EMAIL: 'admin@security.example.test',
+    ADMIN_PASSWORD: 'Synthetic test password',
+  };
+  for (const entry of ['server.js', 'seed.js']) {
+    for (const [actual, expected] of [
+      ['eventline_demo', 'eventline_demo'],
+      ['eventline_test', 'eventline_test'],
+      ['eventline_release_fixture', 'different_database'],
+      ['eventline_release_fixture', ''],
+      ['', 'eventline_release_fixture'],
+    ]) {
+      const result = spawnSync(process.execPath, [path.join(__dirname, '..', 'src', entry)], {
+        cwd: __dirname,
+        env: {
+          ...env,
+          MONGODB_URI: `mongodb://127.0.0.1:1/${actual}`,
+          EVENTLINE_DATABASE_NAME: expected,
+        },
+        encoding: 'utf8',
+        timeout: 5000,
+        windowsHide: true,
+      });
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /^(API startup|Admin creation) failed\. Check the database and (server|admin) configuration\./);
+      assert.equal(result.stdout, '');
+    }
   }
 });
