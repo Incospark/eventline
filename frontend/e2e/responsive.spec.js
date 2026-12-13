@@ -12,6 +12,19 @@ async function checkReflow(page, label) {
   test.info().annotations.push({ type: 'reflow', description: label });
 }
 
+test('loads the bundled fonts and favicon with the site security policy', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: fixtures.events.concert.name })).toBeVisible();
+  const fontCount = await page.evaluate(async () => (
+    await document.fonts.load('16px "Manrope Variable"', 'Eventline Việt Ω Я Ғ Ł')
+  ).length);
+  expect(fontCount).toBeGreaterThan(0);
+  const favicon = await page.locator('link[rel="icon"]').getAttribute('href');
+  const response = await page.request.get(favicon);
+  expect(response.ok()).toBeTruthy();
+  expect(response.headers()['content-type']).toContain('image/png');
+});
+
 test('keeps discovery, detail, account and admin controls within the viewport', async ({ page }) => {
   test.setTimeout(90000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
