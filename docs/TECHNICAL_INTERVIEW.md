@@ -21,6 +21,8 @@ The tests exercise those paths on a real disposable replica set. Query-plan meas
 
 ## Five-minute live demo
 
+Use the [hosted application](https://eventline-5okp.onrender.com) for public discovery and [hosted Swagger](https://eventline-5okp.onrender.com/api/docs/) for the API walkthrough. Run interactive booking and administration on the disposable local demo. On Render, the same Express service serves the React bundle and API, while MongoDB Atlas handles transactional data. Wake the service before the interview and keep the local demo available. [Three-minute version](INTERVIEW.md#three-minute-interview-demonstration)
+
 | Time | Action |
 | --- | --- |
 | 0:00–0:50 | Open discovery, filter by category, and show a free listing. |

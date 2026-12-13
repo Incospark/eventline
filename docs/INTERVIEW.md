@@ -2,6 +2,23 @@
 
 The [technical interview practice guide](TECHNICAL_INTERVIEW.md) includes a short introduction, a five-minute demo, and 55 implementation questions with source references.
 
+## Submission summary
+
+Eventline is a full-stack ticket booking application with event discovery, customer reservations and cancellation, and administrator inventory management. It uses React and Express with MongoDB transactions to keep bookings and available seats consistent, and supports safe booking retries with idempotency keys. The deployed demo contains fictional catalog data and includes interactive API documentation.
+
+[Live application](https://eventline-5okp.onrender.com) · [Source repository](https://github.com/Incospark/eventline) · [Swagger API documentation](https://eventline-5okp.onrender.com/api/docs/) · [Health](https://eventline-5okp.onrender.com/api/health)
+
+## Three-minute interview demonstration
+
+Open the live homepage and Swagger before sharing your screen. Render Free can take about a minute to wake after idle time. Keep the disposable local app ready for the booking and admin examples.
+
+| Time | Show and explain |
+| --- | --- |
+| 0:00–0:45 | Open live discovery. Pick a category, filter to a free event, and open its details. Use the mobile screenshot to show the responsive layout. |
+| 0:45–1:40 | Switch to the disposable local app. Book one ticket as a test customer, open **My bookings**, cancel, and show the restored seat count. |
+| 1:40–2:20 | Show the local admin dashboard and explain why confirmed reservations constrain capacity changes and deletion. |
+| 2:20–3:00 | Open Swagger. Explain the conditional seat update, booking transaction, and idempotency key. Point to the regression results and explain that contention tests run on a disposable replica. |
+
 ## Demo walkthrough
 
 1. Reuse the running demo when its health endpoint is ready, or start the disposable app using the [README](../README.md). The portable launcher seeds four fixture events. Keep the development or Atlas database separate from demonstration data.
@@ -65,8 +82,11 @@ After receipt, record each verbatim requirement with its implementation link, te
 - [x] Verify runtime dependency audit results and record remaining development advisories.
 - [x] Verify the local demo, API contract, release configuration, and recovery checkpoints.
 - [x] Review core UI flows at mobile, tablet, and desktop widths and document accessibility scope.
+- [x] Verify the live catalog, public browsing, customer and anonymous admin restrictions, and a single approved booking and cancellation.
 - [ ] Obtain the original assessment requirements and AI-use policy, then confirm the requirement mapping and AI disclosure.
-- [ ] Approve the repository owner, visibility, and reviewer access before publication. Record the repository URL and actual hosted CI run.
-- [ ] If a live URL is required, approve the hosting destination and dedicated Atlas target, run the hosted smoke checklist, and record the URL and deployed commit.
+- [x] Confirm the public repository and the latest successful hosted CI run on the published branch. [Run 49076396154](https://github.com/Incospark/eventline/actions/runs/49076396154)
+- [ ] Confirm the GitHub commit the hiring company should review and approve publishing this local documentation checkpoint if needed. Record the deployed commit separately from the successful CI commit if required.
+- [ ] Check upcoming dates and Render health before sending the live link. Approve any separate catalog refresh before the existing fixtures age out.
+- [ ] If deploying the local font and favicon fixes, verify the live Chromium console after the approved rollout.
 - [ ] Review the package and submit it through the hiring company's authorized channel.
 - [ ] Run native screen-reader and physical-device checks if the assessment requires them.

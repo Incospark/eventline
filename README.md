@@ -2,6 +2,10 @@
 
 Eventline is a full-stack event ticket booking application. Customers can find events, reserve tickets, review booking history, and cancel eligible reservations. Administrators manage events and capacity. The central engineering problem is protecting inventory when customers compete for the same seats, retry a request after losing the response, or cancel while an administrator edits the event. MongoDB transactions, conditional writes, and idempotency keys protect these workflows, with regression tests using an isolated replica set.
 
+[Live application](https://eventline-5okp.onrender.com) · [Swagger API documentation](https://eventline-5okp.onrender.com/api/docs/) · [Service health](https://eventline-5okp.onrender.com/api/health) · [GitHub repository](https://github.com/Incospark/eventline)
+
+Render Free can put the service to sleep after 15 minutes without traffic. The first request may take about a minute to wake it. [Render Free limits](https://render.com/docs/free)
+
 | Area | Implementation |
 | --- | --- |
 | Frontend | React, React Router, Vite, Axios, Tailwind, and custom design tokens |
@@ -11,7 +15,9 @@ Eventline is a full-stack event ticket booking application. Customers can find e
 
 [Architecture](docs/ARCHITECTURE.md) · [API specification](backend/openapi.json) · [Deployment and CI](docs/DEPLOYMENT.md) · [Design and artwork](frontend/DESIGN.md) · [Engineering review](docs/ENGINEERING_REVIEW.md) · [Demo and submission](docs/INTERVIEW.md) · [Technical interview practice](docs/TECHNICAL_INTERVIEW.md) · [Verified status](PROJECT_STATUS.md)
 
-[Desktop discovery](docs/screenshots/discovery-desktop.webp) · [Mobile discovery](docs/screenshots/discovery-mobile.webp) · [Booking history](docs/screenshots/booking-history.webp) · [Administration](docs/screenshots/administration.webp)
+[Production desktop](docs/screenshots/production-desktop.jpg) · [Production mobile](docs/screenshots/production-mobile.jpg) · [Local booking history](docs/screenshots/booking-history.webp) · [Local administration](docs/screenshots/administration.webp)
+
+The production deployment serves the React build and Express API from a single Render service backed by a dedicated MongoDB Atlas database. The [deployment guide](docs/DEPLOYMENT.md) describes required environment variables, the [repeatable demo catalog importer](docs/DEPLOYMENT.md#populate-the-approved-hosted-demo-catalog), and how to prepare fresh event dates before a review.
 
 ## Run a disposable demo
 
@@ -69,9 +75,3 @@ For browser tests, install Chromium with `npx playwright install chromium` from 
 ## Development and AI assistance
 
 The initial project and later autonomous engineering used ChatGPT and Codex. Git milestones, source tests, and recorded results describe the actual development history. The original assessment specification and AI-use policy were unavailable in this workspace. Preserve real conversation exports under [prompts](prompts/README.md) only after checking them for secrets, and check the applicable assessment policy before submitting.
-
-## Release links
-
-- **GitHub repository** — Pending approved publication.
-- **Hosted application** — Pending approved deployment and smoke verification.
-- **Local walkthrough** — Use the disposable setup above and the [demonstration checklist](docs/INTERVIEW.md).

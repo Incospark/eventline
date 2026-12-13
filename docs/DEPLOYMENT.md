@@ -1,5 +1,7 @@
 # Eventline deployment and CI
 
+The live service serves the frontend and API from one Render origin, using a dedicated MongoDB Atlas database. Hosted CI completed successfully for remote commit `3e9e1d7`. The public endpoints do not expose a deployed commit, so confirm the running revision in Render if the assessment requires it. [Live Eventline](https://eventline-5okp.onrender.com) · [Swagger](https://eventline-5okp.onrender.com/api/docs/) · [Hosted CI run](https://github.com/Incospark/eventline/actions/runs/49076396154)
+
 ## Supported setup
 
 Use Node.js 24, npm, and a reachable MongoDB replica set. The verification workstation used Node.js 24.13.1 and MongoDB 8.3.16 for isolated tests. The repository's `.node-version` and both package manifests constrain the supported Node.js major version. `npm ci` installs the exact dependencies from each lockfile.
@@ -78,6 +80,12 @@ The importer compares codes against the paginated public list. The API's unique 
 The script reports matching public events, category counts, future dates, prices, availability, homepage HTML, and artwork responses. For an independent read-only check, run the same command with `-VerifyOnly`. Use a browser to confirm the populated cards render on the production homepage.
 
 To rehearse locally, build the frontend and run `node --test backend/scripts/test-populate-demo-events.cjs` from the root with the installed dependencies, PowerShell 7, and Playwright's Chromium. The test launches a fresh loopback API and a disposable replica. An installed Chrome executable can also be selected with `EVENTLINE_BROWSER_EXECUTABLE`.
+
+#### Assessment dates and refresh
+
+Verified on 13 December 2026, the existing catalog ranges from **15 December 2026 at 19:30 IST** to **6 January 2027 at 15:30 IST**. The free photo walk starts **19 December at 08:00 IST**. Events leave discovery as they start, so the full set is available only before the first event begins. An assessment after that date should confirm that its chosen events are still upcoming.
+
+Once the assessment window is known, check the public catalog shortly before review. If a refresh is needed, obtain approval for fresh events with new, uniquely versioned demo codes. Set dates beyond the review window, rehearse the batch against an isolated local replica, and create the approved events through the authenticated API. Leave the existing events and bookings intact. Rerunning the current importer skips existing codes, including past or soft-deleted events.
 
 ## Readiness and shutdown
 
@@ -180,4 +188,4 @@ Use an approved dedicated release database. Record the URL, commit, execution ti
 
 The hosted smoke run should use ordinary single-user requests. Load and contention tests belong on disposable local or staging replicas.
 
-Production publishing, hosted CI execution, and verifying live infrastructure require a separately authorized environment. See the [latest verification](../PROJECT_STATUS.md) and the [engineering review](ENGINEERING_REVIEW.md).
+The 13 December 2026 production smoke verified the public catalog, all six artwork URLs, desktop and mobile rendering, registration and sign-in, and the anonymous and customer admin access checks. One approved ticket booking and cancellation changed Monsoon Open Air's seat count from 650 to 649 and back to 650. The synthetic account and cancelled booking were retained. Admin dashboard access was verified separately by the owner. The production browser reported a CSP-blocked inlined font and a missing favicon. The local patch serves both as same-origin files under the existing CSP and awaits an approved deploy. [Latest verification](../PROJECT_STATUS.md)

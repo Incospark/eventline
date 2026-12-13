@@ -216,4 +216,10 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 | 52 Submission package | Local evidence and release placeholders prepared. Assessment mapping and approved links remain pending. |
 | 53 Interview readiness | Timed explanation, demo, code walkthrough, and 55 implementation questions prepared. |
 
-The hosted demo catalog importer is implemented and verified against an isolated local replica. Production event creation, catalog verification, and rendered card checks await the operator's confirmed run. [Hosted catalog procedure](docs/DEPLOYMENT.md#populate-the-approved-hosted-demo-catalog)
+The hosted demo catalog importer is implemented and verified against an isolated local replica. The operator seeded the 12 production fixtures, and the live catalog and rendered cards were independently verified. [Hosted catalog procedure](docs/DEPLOYMENT.md#populate-the-approved-hosted-demo-catalog)
+
+| Phase | Status and evidence |
+| --- | --- |
+| 7.14 Production verification | Public catalog, Chromium UI, customer access controls, and approved one-ticket booking and cancellation verified. Local font and favicon fixes await approved rollout. |
+| 7.15 Final GitHub documentation | Live links, screenshots, importer, date refresh procedure, and regression results prepared in a local checkpoint. Publication awaits approval. |
+| 7.16 Submission preparation | Summary, three-minute demonstration, and checklist prepared. The original assessment requirements and AI-use policy remain unverified. |
