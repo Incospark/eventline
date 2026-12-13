@@ -16,7 +16,7 @@ services:
       - key: SERVE_FRONTEND
         value: '1'
       - key: EVENTLINE_DATABASE_NAME
-        value: eventline_release
+        value: eventline_production
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET
