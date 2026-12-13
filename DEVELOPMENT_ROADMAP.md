@@ -215,3 +215,5 @@ Backend commands below run from `backend`. Frontend commands run from `frontend`
 | 51 Live smoke | Hosted checklist ready. Hosted execution awaits deployment and approval of its test writes. |
 | 52 Submission package | Local evidence and release placeholders prepared. Assessment mapping and approved links remain pending. |
 | 53 Interview readiness | Timed explanation, demo, code walkthrough, and 55 implementation questions prepared. |
+
+The hosted demo catalog importer is implemented and verified against an isolated local replica. Production event creation, catalog verification, and rendered card checks await the operator's confirmed run. [Hosted catalog procedure](docs/DEPLOYMENT.md#populate-the-approved-hosted-demo-catalog)

@@ -1,0 +1,14 @@
+[
+  { "code": "EL-01", "name": "Midnight Frequencies", "venue": "Phoenix Sound Arena, Mumbai", "category": "Concert", "price": 249900, "totalSeats": 160, "days": 2, "time": "19:30" },
+  { "code": "EL-02", "name": "Design Systems Summit", "venue": "Harbour Forum Centre, Mumbai", "category": "Conference", "price": 189900, "totalSeats": 120, "days": 3, "time": "09:30" },
+  { "code": "EL-03", "name": "Stadium Under Lights", "venue": "City Arena, Bengaluru", "category": "Sports", "price": 99900, "totalSeats": 32, "days": 4, "time": "19:00" },
+  { "code": "EL-04", "name": "The Last Train", "venue": "Studio Theatre, Pune", "category": "Theatre", "price": 125000, "totalSeats": 42, "days": 5, "time": "20:00" },
+  { "code": "EL-05", "name": "Old City Photo Walk", "venue": "Old City Arts Garden, Bengaluru", "category": "Other", "price": 0, "totalSeats": 18, "days": 6, "time": "08:00" },
+  { "code": "EL-06", "name": "Saturday Indie Sessions", "venue": "The Foundry, Mumbai", "category": "Concert", "price": 79900, "totalSeats": 24, "days": 8, "time": "18:00" },
+  { "code": "EL-07", "name": "Future Cities Forum", "venue": "Deccan Forum Hall, Hyderabad", "category": "Conference", "price": 649900, "totalSeats": 320, "days": 10, "time": "10:00" },
+  { "code": "EL-08", "name": "City League Finals", "venue": "Capital Fieldhouse, Delhi", "category": "Sports", "price": 199900, "totalSeats": 560, "days": 12, "time": "17:30" },
+  { "code": "EL-09", "name": "An Evening of Monologues", "venue": "Black Box Theatre, Kochi", "category": "Theatre", "price": 55000, "totalSeats": 3, "days": 14, "time": "19:30" },
+  { "code": "EL-10", "name": "Make Your Own Zine", "venue": "Paper Studio, Pune", "category": "Other", "price": 35000, "totalSeats": 12, "days": 16, "time": "11:00" },
+  { "code": "EL-11", "name": "Monsoon Open Air", "venue": "Seabreeze Festival Grounds, Goa", "category": "Concert", "price": 349900, "totalSeats": 650, "days": 21, "time": "17:00" },
+  { "code": "EL-12", "name": "Matinee in the Round", "venue": "The Roundhouse, Delhi", "category": "Theatre", "price": 95000, "totalSeats": 60, "days": 24, "time": "15:30" }
+]

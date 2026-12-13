@@ -61,6 +61,24 @@ try {
 }
 ```
 
+### Populate the approved hosted demo catalog
+
+From the Eventline repository root, run the following with PowerShell 7 once the website and production administrator are ready.
+
+```powershell
+pwsh -NoProfile -File .\backend\scripts\populate-demo-events.ps1
+```
+
+Type the exact URL shown by the script, `https://eventline-5okp.onrender.com`, to confirm writes. Enter the existing administrator email and masked password in the terminal. The script signs in over HTTPS and keeps credentials and the bearer token in process memory. It follows no redirects and requires no environment file, database access, push, or redeploy.
+
+The [catalog](../backend/scripts/demo-events.json) reuses the twelve local demonstration concepts with fictional venue names. Prices use integer paise. Dates are calculated in IST when events are first created, with Saturday Indie Sessions placed on a Saturday. The API initializes every new seat as available. The photo walk and zine workshop continue to use their distinct frontend artwork.
+
+The importer compares codes against the paginated public list. The API's unique index also protects codes for expired, soft-deleted, or concurrently created events. Existing records are skipped and left unchanged. A skipped code with different metadata or no public listing is reported as incomplete. After an error, review the public catalog before rerunning. Confirmed writes persist, while reruns skip existing codes. The importer leaves expired dates in place.
+
+The script reports matching public events, category counts, future dates, prices, availability, homepage HTML, and artwork responses. For an independent read-only check, run the same command with `-VerifyOnly`. Use a browser to confirm the populated cards render on the production homepage.
+
+To rehearse locally, build the frontend and run `node --test backend/scripts/test-populate-demo-events.cjs` from the root with the installed dependencies, PowerShell 7, and Playwright's Chromium. The test launches a fresh loopback API and a disposable replica. An installed Chrome executable can also be selected with `EVENTLINE_BROWSER_EXECUTABLE`.
+
 ## Readiness and shutdown
 
 - Poll `GET /api/health` without credentials. `200` reports a connected Mongoose client and `503` reports a disconnected client. This readiness check reports driver connection state. Monitor latency and errors separately if hosting the application.
